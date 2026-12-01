@@ -34,6 +34,12 @@ lo que escribís en `salida/` y en `estado.json` aparece en la pantalla del oper
 │   ├── informe.md                ← tu análisis
 │   └── propuestas.json           ← formatos, ideas, estilo y qué no copiar
 ├── referentes/comparativo.md + estado.json
+├── tendencias/
+│   ├── config.json               ← cada cuántos días investigar, automático, foco (lo edita el operador)
+│   ├── estado.json               ← {"estado": "pendiente"|"listo", "motivo": "automatico"|"operador", "pedido": "..."}
+│   ├── observaciones.json        ← lo que vio el operador en su feed (+ archivos en observaciones/)
+│   ├── vigentes.json + vigentes.md ← lo escribís vos: tendencias, cambios propuestos, ideas y reglas vigentes
+│   └── informes/AAAA-MM-DD.md    ← historial de investigaciones
 ├── sugerencias/
 │   ├── estado.json               ← {"estado": "pendiente"|"listo", "pedido": "..."}
 │   └── sugerencias.json          ← lo escribís vos (ver references/agente-marketing.md)
@@ -76,6 +82,9 @@ Seguí **`references/calendario.md`**: armá las piezas del mes pedido en `calen
 
 ### Referentes (`referente.json` en `por_analizar`) y comparativo
 Seguí **`references/referentes.md`**: analizá el material, escribí `informe.md` y `propuestas.json`, y dejá el referente en `listo`. El operador después pasa con un botón los formatos al calendario, las ideas a Sugerencias o crea un estilo nuevo con el material. Si `referentes/estado.json` está en `pendiente`, escribí `referentes/comparativo.md`.
+
+### Tendencias (`tendencias/estado.json` en `pendiente`) y cambios aprobados
+Seguí **`references/tendencias.md`**: investigá redes y competencia, escribí el informe, `vigentes.json` y `vigentes.md`, y dejá el estado en `listo`. Si en `vigentes.json` hay `cambios` en `aprobado`, aplicalos y pasalos a `aplicado`. **En todas las demás tareas, leé antes `tendencias/vigentes.md`.**
 
 ### Sugerencias de contenido (`sugerencias/estado.json` en `pendiente`)
 Seguí **`references/agente-marketing.md`**: mirá el catálogo, los trabajos hechos, la fecha y el pedido del operador; escribí `sugerencias/sugerencias.json` y dejá `estado.json` en `listo`. Cuando el operador elige una, la app crea un trabajo nuevo en `guion_pendiente` con la sugerencia en `pedido.json → idea_elegida`.

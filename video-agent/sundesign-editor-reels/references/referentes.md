@@ -10,6 +10,7 @@ El operador carga cuentas que le parecen interesantes: **competidores** (muebler
 - `referentes/<id>/referente.json`: usuario, red, tipo, seguidores, link y **por qué le interesa al operador** (empezá por ahí).
 - `referentes/<id>/material/`: videos y/o capturas. **Nunca podés ver la cuenta en vivo**: analizá solo lo que hay y **nombrá lo que falta** ("sin video no puedo evaluar el ritmo ni el sonido").
 - Videos: `inspect_media.py` (duración, cortes de escena → ritmo), mirá las hojas de contactos, y si hablan, `transcribe.py` para el texto y el gancho dicho. Capturas: leelas con atención (textos en pantalla, vistas en la grilla, comentarios visibles).
+- **Sin material** (el operador pidió analizar igual): buscá en internet información pública de la cuenta (web, tienda online, notas, promociones, reseñas). Dejá claro en el informe que no viste sus videos, no inventes formatos ni ritmo, y terminá pidiendo 3–6 reels o capturas concretas para el análisis completo. No propongas `estilo` en ese caso.
 - Lo de Sundesign: ficha de estilo, `calendario/config.json` (público, **equipo y capacidad**, formatos fijos), catálogo (`productos/`).
 
 ## Cómo analizar cada video (una línea por capa)

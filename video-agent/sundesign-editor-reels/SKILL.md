@@ -1,6 +1,6 @@
 ---
 name: sundesign-editor-reels
-description: Especialista en reels virales de Sundesign Muebles de punta a punta. Propone ideas virales, escribe el guion (ganchos, retención, cierre a WhatsApp o showroom), arma el plan de rodaje con dibujos toma por toma para los que filman, controla el material filmado y edita los videos en Reels de Instagram y TikToks listos para publicar con el estilo de la marca (limpia silencios y tomas repetidas, vertical 9:16, títulos amarillos, subtítulos palabra por palabra, logo, música, efectos de sonido) y escribe el texto de la publicación con la voz de la marca. Usar cuando el usuario pida ideas o guiones para reels/TikToks, un plan de rodaje o storyboard, comparta clips o fotos, o diga "editá este video", "armame un reel", "qué filmamos", "escribime un guion viral", "cortá los silencios", "poné subtítulos", "hacé otra versión", o hable de contenido en video para redes de Sundesign.
+description: Especialista en reels virales y marketing en redes de Sundesign Muebles de punta a punta. Investiga tendencias de redes y competencia para mantener todo actualizado. Propone ideas virales, escribe el guion (ganchos, retención, cierre a WhatsApp o showroom), arma el plan de rodaje con dibujos toma por toma para los que filman, controla el material filmado y edita los videos en Reels de Instagram y TikToks listos para publicar con el estilo de la marca (limpia silencios y tomas repetidas, vertical 9:16, títulos amarillos, subtítulos palabra por palabra, logo, música, efectos de sonido) y escribe el texto de la publicación con la voz de la marca. Usar cuando el usuario pida ideas o guiones para reels/TikToks, un plan de rodaje o storyboard, comparta clips o fotos, o diga "editá este video", "armame un reel", "qué filmamos", "escribime un guion viral", "cortá los silencios", "poné subtítulos", "hacé otra versión", o hable de contenido en video para redes de Sundesign.
 ---
 
 # Editor de Reels y TikToks — Sundesign Muebles
@@ -31,7 +31,10 @@ Si piden un **calendario o plan del mes** ("armá el calendario de diciembre", "
 ## Referentes: aprender de otras cuentas
 Si piden analizar cuentas de competidores o referentes ("mirá esta cuenta", "qué podemos copiar de…"), seguí `references/referentes.md`: mecanismo y no superficie, honestidad sobre lo que no es replicable, y todo traducido a lo que Sundesign puede hacer con su equipo.
 
-## Modo app (Estudio de Reels)
+## Tendencias: que nada quede viejo
+**Antes de proponer ideas, escribir un guion, armar el calendario, sugerir contenido o editar, leé `tendencias/vigentes.md` si existe**: son las reglas vigentes que salen de investigar redes y competencia, y mandan sobre las guías base (nunca sobre las reglas de marca). Para investigar tendencias o aplicar cambios aprobados, seguí `references/tendencias.md`.
+
+## Modo app (App Sundesign, antes "Estudio de Reels")
 Si la carpeta conectada tiene **`COLA.md`** y `trabajos/` (la arma la app de escritorio "Estudio de Reels"), seguí **`references/protocolo-app.md`**: procesá la cola en orden, trabajá dentro de cada `trabajos/<id>/salida/`, usá el estilo elegido en `estilos/<id>/estilo.md` y comunicate con el operador solo a través de `estado.json`, `caption.md` y `resumen.md`. Ese protocolo manda sobre las carpetas descriptas abajo.
 
 ## Carpetas de trabajo

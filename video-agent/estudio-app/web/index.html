@@ -226,7 +226,8 @@ ol.help li { margin-bottom: 10px; line-height: 1.5; }
       <a href="#/" data-nav="trabajos">🎬 Videos <span class="count" id="navCount" hidden></span></a>
       <a href="#/calendario" data-nav="calendario">📅 Calendario</a>
       <a href="#/sugerencias" data-nav="sugerencias">🧠 Sugerencias <span class="count" id="navSug" hidden></span></a>
-      <a href="#/referentes" data-nav="referentes">🔍 Referentes</a>
+      <a href="#/tendencias" data-nav="tendencias">📡 Tendencias <span class="count" id="navTend" hidden></span></a>
+      <a href="#/referentes" data-nav="referentes">🔍 Competencia</a>
       <a href="#/productos" data-nav="productos">📦 Productos</a>
       <a href="#/estilos" data-nav="estilos">🎨 Estilos</a>
       <a href="#/musica" data-nav="musica">🎵 Música</a>
@@ -342,6 +343,8 @@ async function loadInicio() {
   c.hidden = !mine; c.textContent = mine;
   const ns = $("#navSug"), nsug = (S.inicio.sugerencias.items || []).filter(x => !x.usada && !x.descartada).length;
   ns.hidden = !nsug || S.inicio.sugerencias.estado === "pendiente"; ns.textContent = nsug;
+  const nt = $("#navTend"), T = S.inicio.tendencias || {};
+  nt.hidden = !(T.cambios || T.dias == null || T.dias > 35); nt.textContent = T.cambios || "!";
   $("#foot").innerHTML = `Carpeta de trabajo:<br>${esc(S.inicio.carpeta)}`;
   return S.inicio;
 }
@@ -613,7 +616,7 @@ const views = {
     const tipoTxt = { competidor: "Competidor", rubro: "Referente del rubro", otro: "Otro rubro (formato)" };
     const chip = e => ({ listo: '<span class="chip nadie">Analizado</span>', por_analizar: '<span class="chip claude">Esperando a Claude</span>' }[e] || '<span class="chip operador">Falta material</span>');
     const listos = R.referentes.filter(x => x.estado === "listo").length;
-    $("#view").innerHTML = `<div class="top"><h1>Referentes</h1><span class="sp"></span><button class="btn pri big" id="nuevoRef">＋ Agregar cuenta</button></div>
+    $("#view").innerHTML = `<div class="top"><h1>Competencia y referentes</h1><span class="sp"></span><button class="btn pri big" id="nuevoRef">＋ Agregar cuenta</button></div>
       <div class="notice" style="margin-bottom:18px">Cuentas que te parecen interesantes: competidores, mueblerías o marcas de deco de otros países, o cuentas de otro rubro con un formato que te guste.
         Cargá sus mejores reels (videos o capturas) y una captura del perfil; Claude analiza <b>qué funciona y por qué</b> y te dice <b>qué se puede replicar en Sundesign</b> con tu equipo.</div>
       ${R.estado.estado === "pendiente" ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene que armar el comparativo</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
@@ -633,6 +636,88 @@ const views = {
       location.hash = "#/referentes/" + r.id;
     };
     $("#pedirComp").onclick = async () => { await api("/api/referentes/comparativo", { method: "POST", body: {} }); await views.referentes(); avisarClaude("Listo. Avisale a Claude para que compare los referentes"); };
+  },
+
+  async tendencias() {
+    await loadInicio();
+    const T = await api("/api/tendencias"), V = T.vigentes || {}, cfg = T.config;
+    const pend = T.estado.estado === "pendiente";
+    const estTxt = { nueva: ["🆕", "Nueva"], sube: ["📈", "En subida"], estable: ["➖", "Estable"], baja: ["📉", "En baja"], muerta: ["⛔", "Ya no funciona"] };
+    const tipoTxt = { formato: "Formato", edicion: "Edición", audio: "Audio", algoritmo: "Algoritmo", frecuencia: "Frecuencia", tema: "Tema", plataforma: "Plataforma", competencia: "Competencia" };
+    const areaTxt = { estilo: "🎨 Estilo de edición", calendario: "📅 Calendario", guiones: "✍️ Guiones", formatos: "🎬 Formatos", otro: "⚙️ Otro" };
+    const fechaTxt = V.fecha ? new Date(V.fecha + "T12:00").toLocaleDateString("es-AR", { day: "numeric", month: "long", year: "numeric" }) : "";
+    const vencida = T.dias == null || T.dias >= cfg.frecuencia_dias;
+    const cambios = V.cambios || [], ideas = V.ideas || [];
+    $("#view").innerHTML = `<div class="top"><h1>Tendencias</h1><span class="sp"></span>
+        <button class="btn pri big" id="tPedir" ${pend ? "disabled" : ""}>📡 Investigar ahora</button></div>
+      <div class="notice" style="margin-bottom:18px">Las redes cambian todo el tiempo. Cada <b>${cfg.frecuencia_dias} días</b> Claude busca en internet qué cambió en Instagram y TikTok
+        (formatos, edición, audio, algoritmo, frecuencia de publicación), revisa a tu <a href="#/referentes">competencia</a> y lo que vos le mandes abajo.
+        Con eso actualiza las ideas y te <b>propone cambios</b> en estilos, calendario y guiones: vos aprobás cuáles se aplican. Así la app no queda vieja.</div>
+      ${pend ? `<div class="claudebar"><div class="ic">📡</div><div><b>Claude tiene que investigar las tendencias${T.estado.motivo === "automatico" ? " (le tocaba)" : ""}</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
+      ${!pend && V.fecha ? `<div class="${vencida ? "notice red" : "notice"}" style="margin-bottom:18px;background:${vencida ? "" : "var(--green-soft)"}">
+        Última investigación: <b>${esc(fechaTxt)}</b> (hace ${T.dias} día${T.dias === 1 ? "" : "s"}).${vencida ? " <b>Está vencida:</b> tocá «Investigar ahora»." : ""}</div>` : ""}
+      ${!V.fecha && !pend ? `<div class="card empty"><b>Todavía no hay una investigación</b>Tocá «Investigar ahora» y avisale a Claude.</div>` : ""}
+      <div class="grid2"><div class="stack">
+        ${V.resumen ? `<div class="card"><h2>En pocas palabras</h2><div class="md">${md(V.resumen)}</div></div>` : ""}
+        ${(V.tendencias || []).length ? `<div class="card"><h2>Qué está pasando</h2>${V.tendencias.map(x => { const e = estTxt[x.estado] || ["•", x.estado || ""];
+          return `<div class="idea" style="margin-bottom:10px">
+            <div class="row" style="gap:6px"><span class="badge">${e[0]} ${esc(e[1])}</span>${x.tipo ? `<span class="badge g">${esc(tipoTxt[x.tipo] || x.tipo)}</span>` : ""}${x.plataforma ? `<span class="badge g">${esc(x.plataforma)}</span>` : ""}${x.aplica === false ? '<span class="badge g">No aplica a Sundesign</span>' : ""}</div>
+            <h3>${esc(x.titulo)}</h3>
+            ${x.que_es ? `<div class="small">${esc(x.que_es)}</div>` : ""}
+            ${x.como_aplicar ? `<div class="small"><b>En Sundesign:</b> ${esc(x.como_aplicar)}</div>` : ""}
+            ${x.evidencia ? `<div class="small muted">Por qué lo creemos: ${esc(x.evidencia)}</div>` : ""}
+            ${(x.fuentes || []).length ? `<div class="small">${x.fuentes.map(f => `<a href="${esc(f.url || f)}" target="_blank">${esc(f.titulo || "Fuente")} ↗</a>`).join(" · ")}</div>` : ""}</div>`; }).join("")}</div>` : ""}
+        ${(V.competencia || []).length ? `<div class="card"><h2>🔍 Novedades de la competencia</h2>${V.competencia.map(c => `<div style="margin-bottom:10px"><b>${esc(c.cuenta)}</b><div class="small">${esc(c.novedades || "")}</div></div>`).join("")}
+          <a class="btn ghost" href="#/referentes">Ver competencia →</a></div>` : ""}
+      </div><div class="stack">
+        ${cambios.length ? `<div class="card"><h2>⚙️ Cambios propuestos para la app</h2>
+          <p class="small muted" style="margin-top:-4px">Aprobá lo que te convenza. Claude lo aplica la próxima vez que le avises.</p>
+          ${cambios.map(c => { const st = c.estado || "propuesto"; return `<div class="idea" style="margin-bottom:10px">
+            <div class="row" style="gap:6px"><span class="badge g">${esc(areaTxt[c.area] || c.area || "")}</span>
+              ${st === "aplicado" ? '<span class="chip nadie">Aplicado ✓</span>' : st === "aprobado" ? '<span class="chip claude">Aprobado: Claude lo aplica</span>' : st === "rechazado" ? '<span class="chip operador">Descartado</span>' : ""}</div>
+            <h3>${esc(c.cambio)}</h3>${c.por_que ? `<div class="small muted">${esc(c.por_que)}</div>` : ""}
+            ${st === "propuesto" ? `<div class="row"><button class="btn pri" data-cambio="${esc(c.id)}" data-est="aprobado">✓ Aprobar</button><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="rechazado">No, gracias</button></div>`
+              : st === "rechazado" || st === "aprobado" ? `<div><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="propuesto" style="padding:4px 10px">Deshacer</button></div>` : ""}</div>`; }).join("")}
+          ${cambios.some(c => c.estado === "aprobado") ? `<button class="btn pri" onclick="avisarClaude()">📨 Avisar a Claude para que los aplique</button>` : ""}</div>` : ""}
+        ${ideas.length ? `<div class="card"><h2>💡 Ideas con lo que está funcionando</h2>${ideas.map((x, i) => `<div class="idea" style="margin-bottom:10px">
+            <div class="row" style="gap:6px">${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.producto ? `<span class="badge g">📦 ${esc(x.producto)}</span>` : ""}</div>
+            <h3>${esc(x.titulo)}</h3><div class="v small"><b>Gancho:</b> ${esc(x.gancho || "")}</div>${x.por_que ? `<div class="small muted">${esc(x.por_que)}</div>` : ""}
+            ${x.en_sugerencias ? '<span class="small muted">✓ En Sugerencias</span>' : `<button class="btn" data-tidea="${i}">🧠 Pasar a Sugerencias</button>`}</div>`).join("")}
+          ${ideas.some(x => !x.en_sugerencias) ? `<button class="btn pri" id="tTodas">🧠 Pasar todas a Sugerencias</button>` : ""}</div>` : ""}
+        <div class="card"><h2>👀 Lo que viste vos</h2>
+          <p class="small muted" style="margin-top:-4px">¿Viste algo que se repite en tu feed? Un tipo de video, un efecto, un audio, algo que hace la competencia. Contalo y, si podés, subí una captura o el video. Claude lo tiene en cuenta en la próxima investigación.</p>
+          <textarea id="obsTxt" rows="3" placeholder="Ej: muchas mueblerías están haciendo videos con la cámara fija y el sofá armándose solo en cámara rápida."></textarea>
+          <div class="drop" id="dropObs" style="margin-top:8px"><b>Capturas o videos (opcional)</b>arrastrá acá o hacé clic</div>
+          <ul class="files" id="obsUpl"></ul>
+          <ul class="files" id="obsPend"></ul>
+          <button class="btn pri" id="obsOk" style="margin-top:8px">Guardar observación</button>
+          ${T.observaciones.length ? `<ul class="files" style="margin-top:12px">${T.observaciones.map(o => `<li><span class="n">${o.procesada ? "✓" : "🕑"} ${esc(o.texto)} <span class="muted small">${esc(o.fecha)}${(o.archivos || []).length ? ` · ${o.archivos.length} archivo(s)` : ""}</span></span>
+            ${o.procesada ? "" : `<button title="Borrar" data-obsdel="${esc(o.id)}">🗑</button>`}</li>`).join("")}</ul>` : ""}</div>
+        <div class="card" id="tCfg"><h2>⚙️ Cada cuánto investigar</h2>
+          <div class="cols2"><div class="field"><label class="f">Frecuencia</label><select data-tk="frecuencia_dias">${[[15, "Cada 15 días"], [30, "Una vez por mes"], [60, "Cada 2 meses"]].map(([v, l]) => `<option value="${v}" ${+cfg.frecuencia_dias === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+            <div class="field"><label class="f">Automático</label><label class="row small" style="gap:6px"><input type="checkbox" data-tk="automatico" ${cfg.automatico ? "checked" : ""} style="width:auto"> Ponerlo en la lista de Claude solo cuando venza</label></div></div>
+          <div class="field"><label class="f">¿En qué querés que se fije especialmente? (opcional)</label><input type="text" data-tk="foco" value="${esc(cfg.foco || "")}" placeholder="Ej: videos de sofá camas, cómo muestran precios, TikTok Shop"></div>
+          <div class="hint" id="tSaved">Los cambios se guardan solos.</div></div>
+        ${T.informes.length ? `<div class="card"><h2>📚 Investigaciones anteriores</h2>${T.informes.map(f => `<details data-inf="${esc(f)}"><summary>${esc(f)}</summary><div class="md small">Cargando…</div></details>`).join("")}</div>` : ""}
+      </div></div>`;
+    $("#tPedir").onclick = async () => {
+      const txt = prompt("¿Algo en especial que quieras que investigue? (podés dejarlo vacío)", cfg.foco || "");
+      if (txt === null) return;
+      await api("/api/tendencias/pedir", { method: "POST", body: { texto: txt } });
+      await views.tendencias(); avisarClaude("Listo. Avisale a Claude para que investigue las tendencias");
+    };
+    const saveCfg = debounce(async () => { const b = {}; $("#tCfg").querySelectorAll("[data-tk]").forEach(e => b[e.dataset.tk] = e.type === "checkbox" ? e.checked : e.dataset.tk === "frecuencia_dias" ? +e.value : e.value);
+      await api("/api/tendencias/config", { method: "POST", body: b }); $("#tSaved").textContent = "Guardado ✓"; }, 600);
+    $("#tCfg").addEventListener("input", saveCfg); $("#tCfg").addEventListener("change", saveCfg);
+    const subidos = [];
+    dropzone($("#dropObs"), "video/*,image/*", files => uploadMany("tendencias/observaciones", files, $("#obsUpl"), async f => {
+      subidos.push(f.name); $("#obsPend").innerHTML = subidos.map(n => `<li><span class="n">📎 ${esc(n)}</span></li>`).join(""); }));
+    $("#obsOk").onclick = async () => { try { await api("/api/tendencias/observacion", { method: "POST", body: { texto: $("#obsTxt").value, archivos: subidos } }); toast("Guardado. Claude lo ve en la próxima investigación"); views.tendencias(); } catch (e) { toast(e.message, true); } };
+    document.querySelectorAll("[data-obsdel]").forEach(b => b.onclick = async () => { await api("/api/tendencias/observacion/borrar", { method: "POST", body: { id: b.dataset.obsdel } }); views.tendencias(); });
+    document.querySelectorAll("[data-cambio]").forEach(b => b.onclick = async () => { await api("/api/tendencias/cambio", { method: "POST", body: { id: b.dataset.cambio, estado: b.dataset.est } }); views.tendencias(); });
+    document.querySelectorAll("[data-tidea]").forEach(b => b.onclick = async () => { await api("/api/tendencias/a-sugerencias", { method: "POST", body: { ideas: [+b.dataset.tidea] } }); toast("Agregada a Sugerencias"); views.tendencias(); });
+    if ($("#tTodas")) $("#tTodas").onclick = async () => { const r = await api("/api/tendencias/a-sugerencias", { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Sugerencias`); views.tendencias(); };
+    document.querySelectorAll("[data-inf]").forEach(d => d.addEventListener("toggle", async () => { if (!d.open || d.dataset.ok) return; const r = await api("/api/tendencias/informe/" + d.dataset.inf); d.querySelector(".md").innerHTML = md(r.texto); d.dataset.ok = 1; }));
   },
 
   async sugerencias() {
@@ -854,7 +939,7 @@ async function renderReferente(rid) {
   const f = R.ficha, P = R.propuestas || {};
   const dias = ((S.cal || {}).config || {}).ritmo ? S.cal.config.ritmo.dias : ["martes", "jueves", "sabado"];
   $("#view").innerHTML = `
-    <div class="top"><a href="#/referentes" class="btn ghost">← Referentes</a><h1 style="font-size:28px">${esc(f.nombre)}</h1>
+    <div class="top"><a href="#/referentes" class="btn ghost">← Competencia</a><h1 style="font-size:28px">${esc(f.nombre)}</h1>
       ${R.estado === "listo" ? '<span class="chip nadie">Analizado</span>' : R.estado === "por_analizar" ? '<span class="chip claude">Esperando a Claude</span>' : ""}
       <span class="sp"></span>${f.link ? `<a class="btn ghost" href="${esc(f.link)}" target="_blank">Abrir la cuenta ↗</a>` : ""}</div>
     ${R.estado === "por_analizar" ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene que analizar esta cuenta</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
@@ -875,7 +960,7 @@ async function renderReferente(rid) {
         <ul class="files" id="rupl"></ul>
         <ul class="files">${R.material.map(x => `<li><span class="n">${/\.(jpe?g|png|webp)$/i.test(x.nombre) ? "🖼️" : "🎞️"} ${esc(x.nombre)} <span class="muted small">${size(x.tam)}</span></span>
           <a class="btn ghost" style="padding:4px 10px" href="${file(x.ruta)}" target="_blank">Ver</a><button title="Borrar" data-del="${esc(x.ruta)}">🗑</button></li>`).join("")}</ul>
-        <div class="row" style="margin-top:12px"><button class="btn pri big" id="rAnal" ${R.material.length ? "" : "disabled"}>🔍 ${R.estado === "listo" ? "Volver a analizar" : "Analizar con Claude"}</button></div></div>
+        <div class="row" style="margin-top:12px"><button class="btn pri big" id="rAnal">🔍 ${R.estado === "listo" ? "Volver a analizar" : "Analizar con Claude"}</button></div></div>
       <button class="btn danger" id="rDel" style="align-self:flex-start">Borrar referente</button>
     </div>
     <div class="stack">
@@ -897,8 +982,11 @@ async function renderReferente(rid) {
   $("#rFicha").addEventListener("input", save); $("#rFicha").addEventListener("change", save);
   dropzone($("#dropR"), "video/*,image/*", files => uploadMany(`referente/${rid}/material`, files, $("#rupl")).then(() => renderReferente(rid)));
   bindDeletes(() => renderReferente(rid));
-  $("#rAnal").onclick = async () => { try { await api(`/api/referente/${rid}/guardar`, { method: "POST", body: collect() });
-    await api(`/api/referente/${rid}/analizar`, { method: "POST", body: {} }); await renderReferente(rid); avisarClaude("Listo. Avisale a Claude para que analice la cuenta"); } catch (e) { toast(e.message, true); } };
+  $("#rAnal").onclick = async () => { try {
+    const sin = !R.material.length;
+    if (sin && !confirm("Todavía no cargaste videos ni capturas de esta cuenta.\n\nClaude no puede entrar a Instagram: sin material solo busca información pública (web, notas, tienda online) y el análisis va a ser limitado.\n\n¿Analizar igual?")) return;
+    await api(`/api/referente/${rid}/guardar`, { method: "POST", body: collect() });
+    await api(`/api/referente/${rid}/analizar`, { method: "POST", body: { sin_material: sin } }); await renderReferente(rid); avisarClaude("Listo. Avisale a Claude para que analice la cuenta"); } catch (e) { toast(e.message, true); } };
   $("#rDel").onclick = async () => { if (confirm("¿Borrar este referente y su material?")) { await api(`/api/referente/${rid}/borrar`, { method: "POST", body: {} }); location.hash = "#/referentes"; } };
   document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = async () => {
     const i = +b.dataset.fmt, dia = $(`[data-dia="${i}"]`).value;

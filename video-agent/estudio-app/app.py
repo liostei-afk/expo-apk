@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.11.26d"
+VERSION = "2026.12.01"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -133,7 +133,7 @@ def write_json(p, data):
 
 
 def ensure_workspace():
-    for d in ("trabajos", "estilos", "musica", "productos", "sugerencias", "marca", "banco-de-material", "calendario", "referentes"):
+    for d in ("trabajos", "estilos", "musica", "productos", "sugerencias", "marca", "banco-de-material", "calendario", "referentes", "tendencias", "tendencias/observaciones", "tendencias/informes"):
         (ROOT / d).mkdir(parents=True, exist_ok=True)
     leemes = {
         "marca": "Logos (PNG con fondo transparente), tipografías y manual de marca de Sundesign.\n"
@@ -148,6 +148,7 @@ def ensure_workspace():
             f.write_text(txt, encoding="utf-8")
     seed_style()
     seed_calendar()
+    seed_research()
     write_readme()
     write_cola()
 
@@ -353,6 +354,68 @@ def style_summary(d):
             "historial": meta.get("historial", [])[-8:]}
 
 
+REFERENTES_INICIALES = [  # cuentas que eligió Lionel como referentes (se cargan una sola vez)
+    ("@malordesign", "competidor"), ("@livingfactorysillones", "competidor"), ("@edgorhauss", "competidor"),
+    ("@azul_buenos_aires", "competidor"), ("@livingcouch", "competidor"),
+]
+DEFAULT_TEND = {"frecuencia_dias": 30, "automatico": True, "plataformas": ["instagram", "tiktok"], "foco": ""}
+
+
+def seed_research():
+    t = ROOT / "tendencias"
+    if not (t / "config.json").exists():
+        write_json(t / "config.json", DEFAULT_TEND)
+    if not (t / "observaciones.json").exists():
+        write_json(t / "observaciones.json", {"items": []})
+    marca = ROOT / "referentes" / ".iniciales"
+    if marca.exists():
+        return
+    existentes = {read_json(d / "referente.json", {}).get("nombre", "").lower()
+                  for d in (ROOT / "referentes").glob("*") if d.is_dir()}
+    for nombre, tipo in REFERENTES_INICIALES:
+        if nombre.lower() in existentes:
+            continue
+        d = ROOT / "referentes" / slug(nombre.lstrip("@"), 40)
+        if d.exists():
+            continue
+        (d / "material").mkdir(parents=True)
+        write_json(d / "referente.json", {"nombre": nombre, "red": "instagram", "tipo": tipo, "estado": "borrador",
+                                          "link": f"https://www.instagram.com/{nombre.lstrip('@')}/",
+                                          "creado": now(), "actualizado": now(),
+                                          "historial": [{"fecha": now(), "evento": "Cargado como referente inicial"}]})
+    marca.write_text("referentes iniciales cargados\n", encoding="utf-8")
+
+
+def tend_dias(vig):
+    try:
+        return (datetime.now() - datetime.strptime(vig.get("fecha", "")[:10], "%Y-%m-%d")).days
+    except ValueError:
+        return None
+
+
+def tend_check_auto():
+    """Si la investigación de tendencias venció y está en automático, la pone en la cola sola."""
+    t = ROOT / "tendencias"
+    cfg = {**DEFAULT_TEND, **read_json(t / "config.json", {})}
+    est = read_json(t / "estado.json", {})
+    if not cfg.get("automatico") or est.get("estado") == "pendiente":
+        return
+    dias = tend_dias(read_json(t / "vigentes.json", {}))
+    if dias is None or dias >= int(cfg.get("frecuencia_dias") or 30):
+        write_json(t / "estado.json", {"estado": "pendiente", "motivo": "automatico", "actualizado": now(),
+                                       "pedido": cfg.get("foco", "")})
+
+
+def tend_data():
+    t = ROOT / "tendencias"
+    vig = read_json(t / "vigentes.json", {})
+    informes = sorted((f.stem for f in (t / "informes").glob("*.md")), reverse=True)
+    return {"config": {**DEFAULT_TEND, **read_json(t / "config.json", {})}, "estado": read_json(t / "estado.json", {}),
+            "vigentes": vig, "dias": tend_dias(vig), "informes": informes,
+            "observaciones": read_json(t / "observaciones.json", {"items": []}).get("items", []),
+            "archivos": list_files(t / "observaciones", IMG_EXT | VIDEO_EXT)}
+
+
 def ref_dir(rid):
     d = ROOT / "referentes" / rid
     if not re.fullmatch(r"[a-z0-9-]+", rid) or not d.is_dir():
@@ -473,6 +536,28 @@ def write_cola():
         lines += [f"## {n}. Comparativo de referentes — `referentes/comparativo.md`",
                   "- Comparar los referentes analizados entre sí y con Sundesign según `references/referentes.md`. "
                   "Dejar `referentes/estado.json` en `listo`.", ""]
+    tend_check_auto()
+    te = read_json(ROOT / "tendencias" / "estado.json", {})
+    if te.get("estado") == "pendiente":
+        n += 1
+        lines += [f"## {n}. Investigación de tendencias y competencia — `tendencias/`"
+                  + (" (automática: le toca)" if te.get("motivo") == "automatico" else ""),
+                  "- Investigar qué cambió en redes y en la competencia según `references/tendencias.md`: escribir "
+                  "`tendencias/informes/AAAA-MM-DD.md`, `tendencias/vigentes.json` y `tendencias/vigentes.md`. "
+                  "Dejar `tendencias/estado.json` en `listo`."]
+        if te.get("pedido"):
+            lines.append(f"- Foco pedido por el operador: «{te['pedido']}»")
+        obs = [o for o in read_json(ROOT / "tendencias" / "observaciones.json", {"items": []}).get("items", []) if not o.get("procesada")]
+        if obs:
+            lines.append(f"- Hay {len(obs)} observación(es) nuevas del operador en `tendencias/observaciones.json` "
+                         "(y archivos en `tendencias/observaciones/`): tenelas en cuenta y marcalas `procesada`.")
+        lines.append("")
+    vig = read_json(ROOT / "tendencias" / "vigentes.json", {})
+    if any(c.get("estado") == "aprobado" for c in vig.get("cambios", [])):
+        n += 1
+        lines += [f"## {n}. Aplicar cambios aprobados por tendencias — `tendencias/vigentes.json`",
+                  "- El operador aprobó cambios (estado `aprobado`). Aplicalos según `references/tendencias.md` "
+                  "(estilo, calendario, guiones o formatos) y pasalos a `aplicado`.", ""]
     cp = read_json(ROOT / "calendario" / "estado.json", {})
     if cp.get("estado") == "pendiente":
         n += 1
@@ -514,6 +599,10 @@ def cola_count():
         if d.is_dir() and read_json(d / "referente.json", {}).get("estado") == "por_analizar":
             n += 1
     if read_json(ROOT / "referentes" / "estado.json", {}).get("estado") == "pendiente":
+        n += 1
+    if read_json(ROOT / "tendencias" / "estado.json", {}).get("estado") == "pendiente":
+        n += 1
+    if any(c.get("estado") == "aprobado" for c in read_json(ROOT / "tendencias" / "vigentes.json", {}).get("cambios", [])):
         n += 1
     return n
 
@@ -606,7 +695,9 @@ class Handler(BaseHTTPRequestHandler):
                 productos = [product_summary(d) for d in sorted((ROOT / "productos").glob("*")) if d.is_dir()]
                 return self.send_json({"version": VERSION, "carpeta": str(ROOT), "trabajos": trabajos, "estilos": estilos,
                                        "productos": productos, "sugerencias": sugerencias_data(),
-                                       "musica": musica, "pendientes": cola_count(), "cowork": COWORK_PROMPT,
+                                       "musica": musica, "pendientes": cola_count(),
+                                       "tendencias": {"dias": tend_dias(read_json(ROOT / "tendencias" / "vigentes.json", {})),
+                                                      "cambios": sum(1 for c in read_json(ROOT / "tendencias" / "vigentes.json", {}).get("cambios", []) if c.get("estado", "propuesto") == "propuesto")}, "cowork": COWORK_PROMPT,
                                        "estados": {k: v[0] for k, v in ESTADOS.items()}})
             if m := re.fullmatch(r"/api/trabajo/([a-z0-9-]+)", p):
                 return self.send_json(job_full(m.group(1)))
@@ -621,6 +712,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(ref_summary(ref_dir(m.group(1)), True))
             if p == "/api/calendario":
                 return self.send_json(calendar_data())
+            if p == "/api/tendencias":
+                return self.send_json(tend_data())
+            if m := re.fullmatch(r"/api/tendencias/informe/(\d{4}-\d{2}-\d{2}[a-z0-9-]*)", p):
+                f = ROOT / "tendencias" / "informes" / f"{m.group(1)}.md"
+                return self.send_json({"texto": f.read_text(encoding="utf-8") if f.exists() else ""})
             if p == "/api/cola":
                 write_cola()
                 return self.send_json({"texto": (ROOT / "COLA.md").read_text(encoding="utf-8")})
@@ -650,6 +746,8 @@ class Handler(BaseHTTPRequestHandler):
                 target = prod_dir(m.group(1)) / "fotos" / nombre
             elif destino == "musica":
                 target = ROOT / "musica" / nombre
+            elif destino == "tendencias/observaciones":
+                target = ROOT / "tendencias" / "observaciones" / nombre
             else:
                 return self.fail("Destino inválido")
         except KeyError:
@@ -790,7 +888,7 @@ class Handler(BaseHTTPRequestHandler):
 
         if p == "/api/borrar-archivo":
             f = (ROOT / data.get("ruta", "")).resolve()
-            ok = inside(f, ROOT) and f.is_file() and (f.parent.name in ("brutos", "referencias", "musica", "fotos", "material"))
+            ok = inside(f, ROOT) and f.is_file() and (f.parent.name in ("brutos", "referencias", "musica", "fotos", "material", "observaciones"))
             if not ok:
                 return self.fail("Solo se pueden borrar archivos cargados por el operador.", 403)
             f.unlink()
@@ -863,7 +961,7 @@ class Handler(BaseHTTPRequestHandler):
             if acc == "guardar":
                 f.update({k: v for k, v in data.items() if k not in ("estado", "historial", "creado")})
             elif acc == "analizar":
-                if not list_files(d / "material"):
+                if not list_files(d / "material") and not data.get("sin_material"):
                     return self.fail("Cargá al menos un video o una captura de esta cuenta.")
                 f["estado"] = "por_analizar"
                 f.setdefault("historial", []).append({"fecha": now(), "evento": "Enviado a analizar"})
@@ -925,6 +1023,68 @@ class Handler(BaseHTTPRequestHandler):
                                                              "pedido": (data.get("texto") or "").strip()})
             write_cola()
             return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/pedir":
+            write_json(ROOT / "tendencias" / "estado.json", {"estado": "pendiente", "motivo": "operador", "actualizado": now(),
+                                                             "pedido": (data.get("texto") or "").strip()})
+            write_cola()
+            return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/config":
+            t = ROOT / "tendencias"
+            cfg = {**DEFAULT_TEND, **read_json(t / "config.json", {})}
+            cfg.update({k: v for k, v in data.items() if k in DEFAULT_TEND})
+            write_json(t / "config.json", cfg)
+            write_cola()
+            return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/observacion":
+            texto = (data.get("texto") or "").strip()
+            if not texto:
+                return self.fail("Escribí qué viste.")
+            t = ROOT / "tendencias"
+            ob = read_json(t / "observaciones.json", {"items": []})
+            ob["items"].insert(0, {"id": f"o{datetime.now():%Y%m%d%H%M%S}", "fecha": now(), "texto": texto,
+                                   "archivos": data.get("archivos") or [], "procesada": False})
+            write_json(t / "observaciones.json", ob)
+            return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/observacion/borrar":
+            t = ROOT / "tendencias"
+            ob = read_json(t / "observaciones.json", {"items": []})
+            ob["items"] = [x for x in ob["items"] if x.get("id") != data.get("id")]
+            write_json(t / "observaciones.json", ob)
+            return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/cambio":  # aprobar / rechazar un cambio propuesto
+            t = ROOT / "tendencias"
+            vig = read_json(t / "vigentes.json", {})
+            est = data.get("estado")
+            if est not in ("aprobado", "rechazado", "propuesto"):
+                return self.fail("Estado inválido")
+            for c in vig.get("cambios", []):
+                if c.get("id") == data.get("id") and c.get("estado", "propuesto") != "aplicado":
+                    c["estado"] = est
+                    c["decidido"] = now()
+            write_json(t / "vigentes.json", vig)
+            write_cola()
+            return self.send_json({"ok": True})
+
+        if p == "/api/tendencias/a-sugerencias":
+            t = ROOT / "tendencias"
+            vig = read_json(t / "vigentes.json", {})
+            idx = data.get("ideas")
+            sg = read_json(ROOT / "sugerencias" / "sugerencias.json", {"sugerencias": []})
+            k = 0
+            for i, x in enumerate(vig.get("ideas", [])):
+                if (idx is None or i in idx) and not x.get("en_sugerencias"):
+                    sg["sugerencias"].insert(0, {**x, "por_que_ahora": x.get("por_que", x.get("por_que_ahora", "")),
+                                                 "origen": "Tendencias " + vig.get("fecha", ""), "prioridad": x.get("prioridad", "media")})
+                    x["en_sugerencias"] = True
+                    k += 1
+            write_json(ROOT / "sugerencias" / "sugerencias.json", sg)
+            write_json(t / "vigentes.json", vig)
+            return self.send_json({"ok": True, "n": k})
 
         if p == "/api/calendario/config":
             c = ROOT / "calendario"
