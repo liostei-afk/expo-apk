@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.01"
+VERSION = "2026.12.01b"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -357,6 +357,7 @@ def style_summary(d):
 REFERENTES_INICIALES = [  # cuentas que eligió Lionel como referentes (se cargan una sola vez)
     ("@malordesign", "competidor"), ("@livingfactorysillones", "competidor"), ("@edgorhauss", "competidor"),
     ("@azul_buenos_aires", "competidor"), ("@livingcouch", "competidor"),
+    ("@artesofasillones", "competidor"), ("@monaco.dh", "competidor"),
 ]
 DEFAULT_TEND = {"frecuencia_dias": 30, "automatico": True, "plataformas": ["instagram", "tiktok"], "foco": ""}
 
@@ -367,13 +368,15 @@ def seed_research():
         write_json(t / "config.json", DEFAULT_TEND)
     if not (t / "observaciones.json").exists():
         write_json(t / "observaciones.json", {"items": []})
-    marca = ROOT / "referentes" / ".iniciales"
-    if marca.exists():
-        return
+    marca = ROOT / "referentes" / ".iniciales"  # anota los ya cargados: si el operador borra uno, no vuelve
+    ya = set(marca.read_text(encoding="utf-8").split()) if marca.exists() else set()
+    if ya == {"referentes", "iniciales", "cargados"}:  # formato viejo: eran los 5 primeros
+        ya = {n for n, _ in REFERENTES_INICIALES[:5]}
     existentes = {read_json(d / "referente.json", {}).get("nombre", "").lower()
                   for d in (ROOT / "referentes").glob("*") if d.is_dir()}
     for nombre, tipo in REFERENTES_INICIALES:
-        if nombre.lower() in existentes:
+        if nombre in ya or nombre.lower() in existentes:
+            ya.add(nombre)
             continue
         d = ROOT / "referentes" / slug(nombre.lstrip("@"), 40)
         if d.exists():
@@ -383,7 +386,8 @@ def seed_research():
                                           "link": f"https://www.instagram.com/{nombre.lstrip('@')}/",
                                           "creado": now(), "actualizado": now(),
                                           "historial": [{"fecha": now(), "evento": "Cargado como referente inicial"}]})
-    marca.write_text("referentes iniciales cargados\n", encoding="utf-8")
+        ya.add(nombre)
+    marca.write_text("\n".join(sorted(ya)) + "\n", encoding="utf-8")
 
 
 def tend_dias(vig):
