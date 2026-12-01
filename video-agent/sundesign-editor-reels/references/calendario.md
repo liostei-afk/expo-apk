@@ -1,6 +1,6 @@
 # Calendario de contenido — Sundesign Muebles
 
-> **Actualización:** esta guía es la base. Si existe `tendencias/vigentes.md`, leelo primero: lo que dice ahí (más nuevo) manda sobre esta guía, salvo las reglas de marca.
+> **Actualización:** esta guía es la base. Si existe `tendencias/vigentes.md`, leelo primero: lo que dice ahí (más nuevo) manda sobre esta guía, salvo las reglas de marca. Para volumen, variantes de gancho y publicación en varias redes, ver `metodo-fran-castro.md`.
 
 El calendario no es una grilla que se llena a pulmón: es un **ritmo que se puede sostener**, con una estructura que se repite y hace que cada mes sea completar casilleros, no inventar de cero.
 

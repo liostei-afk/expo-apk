@@ -613,7 +613,7 @@ const views = {
     await loadInicio();
     if (rid) return renderReferente(rid);
     const R = await api("/api/referentes");
-    const tipoTxt = { competidor: "Competidor", rubro: "Referente del rubro", otro: "Otro rubro (formato)" };
+    const tipoTxt = { competidor: "Competidor", rubro: "Referente del rubro", otro: "Otro rubro (formato)", experto: "Experto en redes (método)" };
     const chip = e => ({ listo: '<span class="chip nadie">Analizado</span>', por_analizar: '<span class="chip claude">Esperando a Claude</span>' }[e] || '<span class="chip operador">Falta material</span>');
     const listos = R.referentes.filter(x => x.estado === "listo").length;
     $("#view").innerHTML = `<div class="top"><h1>Competencia y referentes</h1><span class="sp"></span><button class="btn pri big" id="nuevoRef">＋ Agregar cuenta</button></div>
@@ -621,7 +621,7 @@ const views = {
         Cargá sus mejores reels (videos o capturas) y una captura del perfil; Claude analiza <b>qué funciona y por qué</b> y te dice <b>qué se puede replicar en Sundesign</b> con tu equipo.</div>
       ${R.estado.estado === "pendiente" ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene que armar el comparativo</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
       ${R.referentes.length ? `<div class="prods">${R.referentes.map(x => { const img = x.material.find(f => /\.(jpe?g|png|webp)$/i.test(f.nombre));
-        return `<a class="card prod" href="#/referentes/${x.id}"><div class="ph" style="${img ? `background-image:url('${file(img.ruta)}')` : ""}">${img ? "" : (x.red === "tiktok" ? "🎵" : "📸")}</div>
+        return `<a class="card prod" href="#/referentes/${x.id}"><div class="ph" style="${img ? `background-image:url('${file(img.ruta)}')` : ""}">${img ? "" : (x.tipo === "experto" ? "🎓" : x.red === "tiktok" ? "🎵" : "📸")}</div>
         <div class="bd"><h3>${esc(x.nombre)}</h3><div class="row small muted" style="gap:6px">${chip(x.estado)} ${esc(tipoTxt[x.tipo] || "")} · ${x.material.length} archivo${x.material.length === 1 ? "" : "s"}</div></div></a>`; }).join("")}</div>`
         : `<div class="card empty"><b>Todavía no hay referentes</b>Tocá «Agregar cuenta» y cargá la primera.</div>`}
       <div class="card" style="margin-top:18px"><h2>📊 Comparativo</h2>
@@ -948,17 +948,18 @@ async function renderReferente(rid) {
         <div class="cols2">
           <div class="field"><label class="f">Usuario</label><input type="text" data-rk="nombre" value="${esc(f.nombre || "")}"></div>
           <div class="field"><label class="f">Red</label><select data-rk="red">${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["ambas", "Las dos"]].map(([v, l]) => `<option value="${v}" ${f.red === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-          <div class="field"><label class="f">Tipo</label><select data-rk="tipo"><option value="">—</option>${[["competidor", "Competidor (mueblería de Argentina)"], ["rubro", "Referente del rubro (otro país o marca grande)"], ["otro", "Otro rubro (me gusta su formato)"]].map(([v, l]) => `<option value="${v}" ${f.tipo === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div class="field"><label class="f">Tipo</label><select data-rk="tipo"><option value="">—</option>${[["competidor", "Competidor (mueblería de Argentina)"], ["rubro", "Referente del rubro (otro país o marca grande)"], ["otro", "Otro rubro (me gusta su formato)"], ["experto", "Experto en redes (aprender su método)"]].map(([v, l]) => `<option value="${v}" ${f.tipo === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
           <div class="field"><label class="f">Seguidores (aprox.)</label><input type="text" data-rk="seguidores" value="${esc(f.seguidores || "")}" placeholder="Ej: 120 mil"></div>
         </div>
         <div class="field"><label class="f">Link</label><input type="text" data-rk="link" value="${esc(f.link || "")}" placeholder="https://www.instagram.com/..."></div>
         <div class="field"><label class="f">¿Por qué te interesa esta cuenta?</label><textarea data-rk="porque" rows="3" placeholder="Ej: sus videos de armado tienen muchas vistas; me gusta cómo muestran los detalles; tienen muchos comentarios preguntando precios.">${esc(f.porque || "")}</textarea></div>
         <div class="hint" id="rSaved">Los cambios se guardan solos.</div></div>
       <div class="card"><h2>Material</h2>
-        <p class="small muted" style="margin-top:-4px">Lo ideal: <b>3 a 6 de sus reels con más vistas</b> (guardados desde la app o grabando la pantalla del celular) y <b>una captura del perfil</b> donde se vean las vistas de la grilla. Si no podés bajar los videos, capturas del principio, la mitad y el final de cada reel.</p>
-        <div class="drop" id="dropR"><b>Arrastrá acá videos o capturas</b>o hacé clic para elegirlos</div>
+        ${f.tipo === "experto" ? `<p class="small muted" style="margin-top:-4px">Lo ideal: <b>videos, entrevistas o charlas donde explique su método</b> (grabados o descargados), <b>transcripciones</b> (txt, pdf, Word) y capturas de sus publicaciones. Claude transcribe los videos y arma una guía de su método adaptada a Sundesign.</p>` : ""}
+        <p class="small muted" style="margin-top:-4px;${f.tipo === "experto" ? "display:none" : ""}">Lo ideal: <b>3 a 6 de sus reels con más vistas</b> (guardados desde la app o grabando la pantalla del celular) y <b>una captura del perfil</b> donde se vean las vistas de la grilla. Si no podés bajar los videos, capturas del principio, la mitad y el final de cada reel.</p>
+        <div class="drop" id="dropR"><b>Arrastrá acá videos, capturas o transcripciones</b>o hacé clic para elegirlos</div>
         <ul class="files" id="rupl"></ul>
-        <ul class="files">${R.material.map(x => `<li><span class="n">${/\.(jpe?g|png|webp)$/i.test(x.nombre) ? "🖼️" : "🎞️"} ${esc(x.nombre)} <span class="muted small">${size(x.tam)}</span></span>
+        <ul class="files">${R.material.map(x => `<li><span class="n">${/\.(jpe?g|png|webp)$/i.test(x.nombre) ? "🖼️" : /\.(txt|md|pdf|docx|srt|vtt)$/i.test(x.nombre) ? "📄" : "🎞️"} ${esc(x.nombre)} <span class="muted small">${size(x.tam)}</span></span>
           <a class="btn ghost" style="padding:4px 10px" href="${file(x.ruta)}" target="_blank">Ver</a><button title="Borrar" data-del="${esc(x.ruta)}">🗑</button></li>`).join("")}</ul>
         <div class="row" style="margin-top:12px"><button class="btn pri big" id="rAnal">🔍 ${R.estado === "listo" ? "Volver a analizar" : "Analizar con Claude"}</button></div></div>
       <button class="btn danger" id="rDel" style="align-self:flex-start">Borrar referente</button>
@@ -980,7 +981,7 @@ async function renderReferente(rid) {
   const collect = () => { const b = {}; $("#rFicha").querySelectorAll("[data-rk]").forEach(e => b[e.dataset.rk] = e.value); return b; };
   const save = debounce(async () => { await api(`/api/referente/${rid}/guardar`, { method: "POST", body: collect() }); $("#rSaved").textContent = "Guardado ✓"; }, 600);
   $("#rFicha").addEventListener("input", save); $("#rFicha").addEventListener("change", save);
-  dropzone($("#dropR"), "video/*,image/*", files => uploadMany(`referente/${rid}/material`, files, $("#rupl")).then(() => renderReferente(rid)));
+  dropzone($("#dropR"), "video/*,image/*,.txt,.md,.pdf,.docx,.srt,.vtt", files => uploadMany(`referente/${rid}/material`, files, $("#rupl")).then(() => renderReferente(rid)));
   bindDeletes(() => renderReferente(rid));
   $("#rAnal").onclick = async () => { try {
     const sin = !R.material.length;

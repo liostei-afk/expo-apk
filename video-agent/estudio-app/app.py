@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.01b"
+VERSION = "2026.12.01c"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -357,8 +357,16 @@ def style_summary(d):
 REFERENTES_INICIALES = [  # cuentas que eligió Lionel como referentes (se cargan una sola vez)
     ("@malordesign", "competidor"), ("@livingfactorysillones", "competidor"), ("@edgorhauss", "competidor"),
     ("@azul_buenos_aires", "competidor"), ("@livingcouch", "competidor"),
-    ("@artesofasillones", "competidor"), ("@monaco.dh", "competidor"),
+    ("@artesofasillones", "competidor"), ("@monaco.dh", "competidor"), ("@reina.sillones", "competidor"),
+    ("Francisco Castro", "experto"),
 ]
+REFERENTES_EXTRA = {
+    "Francisco Castro": {"link": "https://www.franciscocastro.io/", "red": "ambas",
+                         "porque": "Estratega argentino de viralización (detrás de Tino Mossu y Beltrán Briones): método de "
+                                   "omnipresencia y multicuentas, volumen de publicaciones, embudo TikTok → YouTube → Instagram. "
+                                   "Muy importante para la estrategia de redes de Sundesign."},
+}
+DOC_EXT = {".txt", ".md", ".pdf", ".docx", ".srt", ".vtt"}
 DEFAULT_TEND = {"frecuencia_dias": 30, "automatico": True, "plataformas": ["instagram", "tiktok"], "foco": ""}
 
 
@@ -378,12 +386,13 @@ def seed_research():
         if nombre in ya or nombre.lower() in existentes:
             ya.add(nombre)
             continue
-        d = ROOT / "referentes" / slug(nombre.lstrip("@"), 40)
+        d = ROOT / "referentes" / slug(nombre.lstrip("@").replace(".", "-"), 40)
         if d.exists():
             continue
         (d / "material").mkdir(parents=True)
         write_json(d / "referente.json", {"nombre": nombre, "red": "instagram", "tipo": tipo, "estado": "borrador",
                                           "link": f"https://www.instagram.com/{nombre.lstrip('@')}/",
+                                          **REFERENTES_EXTRA.get(nombre, {}),
                                           "creado": now(), "actualizado": now(),
                                           "historial": [{"fecha": now(), "evento": "Cargado como referente inicial"}]})
         ya.add(nombre)
@@ -429,7 +438,7 @@ def ref_dir(rid):
 
 def ref_summary(d, full=False):
     f = read_json(d / "referente.json", {})
-    mat = list_files(d / "material", IMG_EXT | VIDEO_EXT)
+    mat = list_files(d / "material", IMG_EXT | VIDEO_EXT | DOC_EXT)
     out = {"id": d.name, "nombre": f.get("nombre", d.name), "red": f.get("red", "instagram"), "tipo": f.get("tipo", ""),
            "estado": f.get("estado", "borrador"), "material": mat, "actualizado": f.get("actualizado", "")}
     if full:
@@ -953,7 +962,7 @@ class Handler(BaseHTTPRequestHandler):
                 d = ROOT / "referentes" / f"{rid}-{k}"
                 k += 1
             (d / "material").mkdir(parents=True)
-            write_json(d / "referente.json", {"nombre": nombre if nombre.startswith("@") else "@" + nombre, "red": "instagram",
+            write_json(d / "referente.json", {"nombre": nombre if nombre.startswith("@") or " " in nombre else "@" + nombre, "red": "instagram",
                                               "tipo": "", "estado": "borrador", "creado": now(), "actualizado": now(),
                                               "historial": [{"fecha": now(), "evento": "Creado"}]})
             return self.send_json({"id": d.name})
