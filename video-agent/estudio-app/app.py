@@ -370,7 +370,7 @@ REFERENTES_INICIALES = [  # cuentas que eligió Lionel como referentes (se carga
     ("@malordesign", "competidor"), ("@livingfactorysillones", "competidor"), ("@edgorhauss", "competidor"),
     ("@azul_buenos_aires", "competidor"), ("@livingcouch", "competidor"),
     ("@artesofasillones", "competidor"), ("@monaco.dh", "competidor"), ("@reina.sillones", "competidor"),
-    ("Francisco Castro", "experto"),
+    ("Francisco Castro", "experto"), ("Álvaro Voltra", "experto"),
 ]
 REFERENTES_EXTRA = {
     "Francisco Castro": {"link": "https://www.franciscocastro.io/", "red": "ambas",
@@ -378,6 +378,10 @@ REFERENTES_EXTRA = {
                                    "omnipresencia y multicuentas, volumen de publicaciones, embudo TikTok → YouTube → Instagram. "
                                    "Muy importante para la estrategia de redes de Sundesign."},
 }
+REFERENTES_EXTRA["Álvaro Voltra"] = {"link": "", "red": "ambas",
+                                     "porque": "Creador argentino de marketing: «velocidad y volumen, no perfección». "
+                                               "Prefiere 20 videos rápidos a 1 perfecto; publicar mientras el tema está caliente; "
+                                               "marca personal. Referencia para el modo volumen de Sundesign."}
 DOC_EXT = {".txt", ".md", ".pdf", ".docx", ".srt", ".vtt"}
 DEFAULT_TEND = {"frecuencia_dias": 30, "automatico": True, "plataformas": ["instagram", "tiktok"], "foco": ""}
 

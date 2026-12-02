@@ -7,6 +7,12 @@ Decisión del dueño (diciembre 2026): Sundesign tardaba demasiado en producir p
 - Los creadores que publican mucho (Fran Castro, Beltrán Briones, Álvaro Voltra) lo hacen así. Pero **ellos son el producto**; Sundesign vende muebles caros: el video rápido tiene que mostrar bien el mueble y generar confianza. Volumen sí, desprolijo no.
 - Lo que más pesa en los resultados es **el gancho y el tema**, no la producción. La perfección va al gancho, no a la iluminación.
 
+## Velocidad (lo dice Álvaro Voltra)
+"El marketing moderno consiste en **velocidad y volumen**, no en perfección. [...] Lo que me lleva a hacer 20 videos, capaz me lleva a hacer un video bueno. Yo prefiero los 20." (short de @voltra, dic-2026).
+- **Velocidad** = publicar **mientras el tema está caliente**, no días después: si pasa algo (una fecha, una noticia, un tema del que todos hablan, una consulta que se repite esta semana), el video rápido sale **el mismo día**. Para eso está el % reactivo del calendario: no se planifica, se aprovecha.
+- **Volumen** = grabar "así nomás, como salga", sin guion de una hora ni luces. Para Sundesign, siempre con el piso de calidad de abajo (el mueble se ve bien).
+- **Una cara**: los que dominan las redes tienen alguien que da la cara. Proponé que una persona de Sundesign (dueño, vendedor o el de la fábrica) aparezca seguido: genera confianza y es lo más rápido de filmar.
+
 ## Mezcla
 - `volumen`: por semana, `cuidados_por_semana` videos 🎬 (lanzamientos, productos estrella, anuncios pagos) y **el resto ⚡ rápidos**. Ritmo de arranque: 5 reels por semana; si el equipo lo sostiene 4 semanas, subir a 1 por día; después, 2 por día.
 - `mixto`: mitad y mitad. `calidad`: como antes (guion + plan de rodaje + storyboard para todos).
