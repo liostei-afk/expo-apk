@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.01c"
+VERSION = "2026.12.02"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -190,6 +190,7 @@ DEFAULT_CAL_EXTRA = {
     "carrusel": {"activo": True, "dia": "miercoles"},
     "historias": {"activo": True, "por_semana": 4, "descanso": "domingo"},
     "min_horas_entre_reels": 24,
+    "produccion": {"modo": "volumen", "cuidados_por_semana": 1},
     "publico": "",
     "equipo": {"quien_filma": "", "quien_aparece": "", "horas_semana": "", "dias_rodaje_mes": 2, "edita": "Claude (app)", "notas": ""},
 }
@@ -200,13 +201,23 @@ def seed_calendar():
     if not (c / "config.json").exists():
         write_json(c / "config.json", {
             "propuesta_inicial": True, "pilares": DEFAULT_PILARES,
-            "ritmo": {"reels_por_semana": 3, "dias": ["martes", "jueves", "sabado"], "hora": "19:00",
+            "ritmo": {"reels_por_semana": 5, "dias": ["lunes", "martes", "miercoles", "jueves", "sabado"], "hora": "19:00",
                       "canales": ["instagram", "tiktok"], "reactivo": 20},
             "series": [{"nombre": "Lo armamos en 5 segundos", "dia": "martes", "pilar": "espacios",
                         "descripcion": "Un mueble que se transforma, siempre con la misma estructura de antes/después."}],
             **DEFAULT_CAL_EXTRA})
     if not (c / "piezas.json").exists():
         write_json(c / "piezas.json", {"piezas": [], "momentos": []})
+    cfg = read_json(c / "config.json", {})
+    if "produccion" not in cfg:  # paso a modo volumen (pedido por el dueño, dic-2026); el operador lo puede cambiar
+        cfg["produccion"] = {"modo": "volumen", "cuidados_por_semana": 1, "desde": now()}
+        r = cfg.setdefault("ritmo", {})
+        if int(r.get("reels_por_semana") or 0) < 5:
+            r["reels_por_semana"] = 5
+            r["dias"] = ["lunes", "martes", "miercoles", "jueves", "sabado"]
+        cfg["min_horas_entre_reels"] = 0
+        cfg["aviso_volumen"] = True
+        write_json(c / "config.json", cfg)
 
 
 ESTADO_PIEZA_DESDE_TRABAJO = {"listo": "listo", "publicado": "publicado"}
@@ -226,7 +237,7 @@ def calendar_data():
             "momentos": data.get("momentos", []), "pedido": read_json(c / "estado.json", {})}
 
 
-def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", evento="Creado"):
+def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", evento="Creado", extra=None):
     jid = f"{datetime.now():%Y%m%d-%H%M}-{slug(it.get('titulo', 'video'), 30)}"
     jd = ROOT / "trabajos" / jid
     k = 2
@@ -241,7 +252,8 @@ def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", e
                                     "producto_id": it.get("producto_id", ""), "categoria": pf.get("categoria", ""),
                                     "objetivo": it.get("objetivo", "Que escriban por WhatsApp"), "estilo": default,
                                     "duracion": it.get("duracion", 30), "plataformas": ["instagram", "tiktok"],
-                                    "formula": it.get("formula", ""), "flujo": flujo, "idea_elegida": it, "creado": now()})
+                                    "formula": it.get("formula", ""), "flujo": flujo, "idea_elegida": it, "creado": now(),
+                                    **(extra or {})})
     write_json(jd / "estado.json", {"estado": estado, "actualizado": now(),
                                     "historial": [{"fecha": now(), "quien": "operador", "evento": evento}]})
     return jd.name
@@ -513,9 +525,12 @@ def write_cola():
                               "y generar plan_rodaje.html con shotlist.py. Dejar en `plan_listo`.",
             "control_pendiente": "Revisar el material filmado contra el plan de rodaje y escribir "
                                  "preproduccion/control_material.md (toma por toma: OK o repetir y por qué). Dejar en `control_listo`.",
-            "pendiente": "Hacer guion propuesto + storyboard (y antes/después si hay color). "
+            "pendiente": ("**VIDEO RÁPIDO** (modo volumen): sin storyboard ni aprobación. Editá directo según "
+                          "references/modo-volumen.md (limpieza, gancho en texto, subtítulos, cierre), sacá 2 variantes de gancho "
+                          "(_v1 y _v2), verify_reel, caption.md y resumen.md. Dejar en `listo`.") if ped.get("rapido") else
+                         ("Hacer guion propuesto + storyboard (y antes/después si hay color). "
                          + ("El operador pidió **editar directo**: después del storyboard, seguí con la edición sin esperar."
-                            if ped.get("directo") else "Dejar en `storyboard_listo`."),
+                            if ped.get("directo") else "Dejar en `storyboard_listo`.")),
             "cambios_storyboard": "Rehacer el storyboard con los cambios pedidos (ver último mensaje del historial).",
             "aprobado": "Editar, revisar con verify_reel hasta 0 errores, escribir caption.md y resumen.md. Dejar en `listo`.",
             "correccion": "Hacer una versión nueva aplicando la corrección (ver último mensaje del historial) "
@@ -809,6 +824,7 @@ class Handler(BaseHTTPRequestHandler):
         global ROOT
         if p == "/api/trabajo":  # crear
             titulo = (data.get("titulo") or "Video nuevo").strip()
+            rapido = bool(data.get("rapido"))
             jid = f"{datetime.now():%Y%m%d-%H%M}-{slug(titulo, 30)}"
             d = ROOT / "trabajos" / jid
             k = 2
@@ -819,7 +835,8 @@ class Handler(BaseHTTPRequestHandler):
             (d / "salida").mkdir()
             default = read_json(ROOT / "estilos" / "estilos.json", {}).get("predeterminado", "")
             write_json(d / "pedido.json", {"titulo": titulo, "estilo": default, "plataformas": ["instagram", "tiktok"],
-                                           "duracion": 30, "creado": now()})
+                                           "duracion": 20 if rapido else 30, "creado": now(),
+                                           **({"rapido": True, "directo": True, "flujo": "material"} if rapido else {})})
             write_json(d / "estado.json", {"estado": "borrador", "actualizado": now(),
                                            "historial": [{"fecha": now(), "quien": "operador", "evento": "Creado"}]})
             return self.send_json({"id": d.name})
@@ -1104,6 +1121,7 @@ class Handler(BaseHTTPRequestHandler):
             cfg = read_json(c / "config.json", {})
             cfg.update(data)
             cfg["propuesta_inicial"] = False
+            cfg.pop("aviso_volumen", None)
             write_json(c / "config.json", cfg)
             return self.send_json({"ok": True})
 
@@ -1143,10 +1161,16 @@ class Handler(BaseHTTPRequestHandler):
                 write_json(c / "piezas.json", pzs)
                 return self.send_json({"ok": True})
             pf = read_json(ROOT / "productos" / str(pz.get("producto_id", "")) / "producto.json", {}) if pz.get("producto_id") else {}
-            it = {k: pz.get(k) for k in ("titulo", "gancho", "formato", "formula", "producto_id", "producto", "objetivo", "duracion", "pilar")}
+            it = {k: pz.get(k) for k in ("titulo", "gancho", "formato", "formula", "producto_id", "producto", "objetivo", "duracion", "pilar", "produccion")}
             it["por_que_ahora"] = pz.get("notas", "")
             it["fecha_publicacion"] = pz.get("fecha", "")
-            tid = new_job_from_idea(it, pf, evento=f"Creado desde el calendario ({pz.get('fecha', 'sin fecha')})")
+            if pz.get("produccion") == "rapida":
+                it["como_filmar"] = pz.get("como_filmar", "")
+                tid = new_job_from_idea(it, pf, flujo="material", estado="borrador",
+                                        evento=f"Video rápido desde el calendario ({pz.get('fecha', 'sin fecha')})",
+                                        extra={"rapido": True, "directo": True, "duracion": it.get("duracion") or 20})
+            else:
+                tid = new_job_from_idea(it, pf, evento=f"Creado desde el calendario ({pz.get('fecha', 'sin fecha')})")
             pz["trabajo_id"] = tid
             pz["estado"] = "en_produccion"
             write_json(c / "piezas.json", pzs)
@@ -1163,7 +1187,7 @@ class Handler(BaseHTTPRequestHandler):
             pzs = read_json(c / "piezas.json", {"piezas": [], "momentos": []})
             pz = {"id": f"p{datetime.now():%Y%m%d%H%M%S%f}"[:20], "fecha": data.get("fecha", ""), "estado": "idea",
                   "formato": "reel", "canales": ["instagram", "tiktok"], "creada": now(),
-                  **{k: it.get(k) for k in ("titulo", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion")},
+                  **{k: it.get(k) for k in ("titulo", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
                   "notas": it.get("por_que_ahora", "")}
             pzs["piezas"].append(pz)
             it["en_calendario"] = pz["id"]
@@ -1188,7 +1212,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self.fail("No existe esa sugerencia")
             it = items[i]
             pf = read_json(ROOT / "productos" / str(it.get("producto_id", "")) / "producto.json", {}) if it.get("producto_id") else {}
-            tid = new_job_from_idea(it, pf, evento=f"Creado desde una sugerencia: «{it.get('titulo', '')}»")
+            if it.get("produccion") == "rapida":
+                tid = new_job_from_idea(it, pf, flujo="material", estado="borrador",
+                                        evento=f"Video rápido desde una sugerencia: «{it.get('titulo', '')}»",
+                                        extra={"rapido": True, "directo": True, "duracion": it.get("duracion") or 20})
+            else:
+                tid = new_job_from_idea(it, pf, evento=f"Creado desde una sugerencia: «{it.get('titulo', '')}»")
             it["usada"] = tid
             write_json(sd / "sugerencias.json", sg)
             write_cola()

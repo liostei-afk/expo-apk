@@ -33,10 +33,12 @@ Entre 5 y 8 sugerencias, ordenadas por prioridad:
    "formato": "Problema → solución", "formula": "PAS", "prioridad": "alta",
    "por_que_ahora": "Es el lanzamiento y la duda n.º 1 de los clientes de departamentos es si entra por la puerta y cuánto cuesta el flete. Enero es temporada de mudanzas.",
    "gancho": "Un sofá que no pasa por la puerta del ascensor… y el mismo sofá entrando sin problema después de sacarle los brazos.",
-   "objetivo": "Que escriban por WhatsApp", "duracion": 25}
+   "objetivo": "Que escriban por WhatsApp", "duracion": 25,
+   "produccion": "rapida", "como_filmar": "Celular fijo en la puerta del showroom; sacar los brazos y pasar el sofá en una toma"}
 ]}
 ```
 - `producto_id` tiene que ser el nombre exacto de la carpeta en `productos/` (o vacío si es de marca/showroom).
+- `produccion`: en modo volumen (`calendario/config.json → produccion`, ver `modo-volumen.md`) la mayoría son `rapida` con `como_filmar`; solo 1–2 `cuidada` (lanzamientos, productos estrella).
 - `por_que_ahora` es lo más importante: el operador decide con eso. Una o dos frases concretas.
 - Si una sugerencia ya fue usada (`usada`) o descartada (`descartada`), **mantenela en el archivo** (no la borres) y agregá las nuevas antes.
 - Al terminar: `sugerencias/estado.json` → `{"estado": "listo", "actualizado": "AAAA-MM-DD HH:MM", "pedido": "<el mismo pedido>"}`.

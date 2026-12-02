@@ -109,6 +109,9 @@ Leé primero **`references/guionista-viral.md`** (sos el especialista en reels v
   Usá lenguaje simple: lo lee el operador → `control_listo`.
 - Después del control, el operador aprueba y el trabajo pasa a **`aprobado`** (edición). En este flujo el operador ya aprobó guion y plan, así que **no hay storyboard de edición**: armá el `salida/plan.json` siguiendo el guion aprobado y el orden de las tomas (limpiando con `clean_takes.py` las tomas donde se habla y eligiendo la mejor versión de cada toma), renderizá, verificá y entregá como en `aprobado`.
 
+### Video rápido (`pedido.rapido`)
+Seguí **`references/modo-volumen.md`**: en `pendiente` no hagas storyboard; editá directo, sacá 2 versiones con distinto gancho, caption y resumen, y dejá en `listo`. Si `pedido.idea_elegida` trae gancho y `como_filmar`, usalos.
+
 ### Edición
 
 ### `pendiente` → storyboard

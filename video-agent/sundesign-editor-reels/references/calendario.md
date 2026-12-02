@@ -7,7 +7,8 @@ El calendario no es una grilla que se llena a pulmón: es un **ritmo que se pued
 ## Principios
 1. **El ritmo se ajusta a la capacidad real del equipo** (`config.equipo`: quién filma, quién aparece en cámara, horas por semana, días de rodaje por mes, limitaciones). Cuentas orientativas: cada reel con presentador ≈ 1 a 1,5 h de rodaje en tanda + revisión; un carrusel ≈ 30 min; historias ≈ 10 min por día. Si lo configurado no entra en las horas o los días de rodaje, **decilo y proponé menos** (2 reels por semana es una base válida para empezar). Si nadie quiere salir en cámara, usá formatos sin presentador (manos, producto, voz en off, texto en pantalla).
 2. **Público** (`config.publico`): todo se escribe para esas personas (sus problemas, su lenguaje, sus momentos). Si está vacío, avisá y usá: parejas y familias de CABA y GBA que se mudan, renuevan o reciben gente, muchas en departamentos chicos.
-3. **Semana tipo (la base):** 2–3 reels por semana con **al menos 24 h entre reel y reel** (`config.min_horas_entre_reels`), **1 carrusel en un día sin reel** (`config.carrusel`), **4 o más historias por semana** y **1 día sin historias** (`config.historias`).
+3. **Modo de producción primero:** leé `config.produccion` y seguí `modo-volumen.md`. En `volumen` (lo habitual desde dic-2026) el ritmo es el de `config.ritmo.reels_por_semana` (5 o más), con `produccion.cuidados_por_semana` piezas 🎬 y el resto ⚡ rápidas; `min_horas_entre_reels` puede ser 0 (más de uno por día). La semana tipo de abajo aplica tal cual solo en modo `calidad`.
+4. **Semana tipo (modo calidad):** 2–3 reels por semana con **al menos 24 h entre reel y reel** (`config.min_horas_entre_reels`), **1 carrusel en un día sin reel** (`config.carrusel`), **4 o más historias por semana** y **1 día sin historias** (`config.historias`).
 4. **Dos formatos fijos:** mientras la cuenta está creciendo, se eligen **2 formatos** y se repiten siempre en el mismo día (`config.formatos_fijos`, por ejemplo martes «Antes y después», jueves «Pregunta y respuesta», sábado otra vez «Antes y después»). **Lo que varía es el tema** (pilar, producto, enfoque), no el formato: así la audiencia aprende qué esperar y el equipo filma siempre parecido, que es más fácil. Si un día no tiene formato fijo, elegilo vos entre los 12 de `guionista-viral.md` y proponé fijarlo. Recién cuando haya resultados (8–10 publicaciones o más), sugerí probar un tercer formato.
 5. **Esqueleto que se repite:** cada casillero es *pilar × formato × día*, no un video suelto. Así el operador sabe qué toca cada día.
 6. **Una o dos series fijas** con nombre y día ("Lo armamos en 5 segundos" los martes): generan hábito en la audiencia y ahorran decisiones.
@@ -69,12 +70,14 @@ Agregá piezas a la lista existente (**no borres** las que ya están; si una no 
    "gancho": "Mesa navideña para 4 que se estira para 8 cuando suena el timbre",
    "formula": "Antes / después", "producto_id": "", "producto": "Mesas extensibles",
    "objetivo": "Que vengan al showroom", "duracion": 24, "estado": "idea",
+   "produccion": "rapida", "como_filmar": "Celular fijo frente a la mesa, estirarla en una toma",
    "notas": "Por qué ahora + 📹 rodaje en tanda con la del 9/12"}
  ],
  "momentos": [{"fecha": "2026-12-24", "nombre": "Nochebuena", "nota": "Sin promo; última pieza de Fiestas el 21/12"}]}
 ```
 - `id`: único, empezá con `p` + fecha + número (solo minúsculas y números).
 - `formato`: `reel`, `carrusel` o `historia` (ver arriba). En los reels, `formula` y además el **formato de video** en `formato_video` (uno de los 12 de `guionista-viral.md`, respetando los formatos fijos del día).
+- `produccion`: `rapida` (⚡, con `como_filmar` en una línea, filmable en 15 min) o `cuidada` (🎬, flujo completo). Respetá la mezcla de `config.produccion` y agrupá las rápidas en sesiones de filmación.
 - `estado`: siempre `idea` (después el operador crea el video desde el calendario y el estado avanza solo).
 - `hora`: la habitual del ritmo. Los horarios son una guía general, **no** sacados de estadísticas (salvo que haya métricas reales que lo muestren).
 - Al terminar: `calendario/estado.json` → `{"estado": "listo", "mes": "AAAA-MM", "actualizado": "AAAA-MM-DD HH:MM", "pedido": "<igual>"}` y un resumen en el chat: cuántas piezas por pilar, formatos fijos usados, carruseles, historias, series, fechas comerciales, días de rodaje propuestos y **si el plan entra en la capacidad del equipo** (horas y días de rodaje). Si `publico` o `equipo` están vacíos, pedí que los completen en «⚙️ Ritmo, formatos y equipo».

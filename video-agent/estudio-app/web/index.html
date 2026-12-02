@@ -389,7 +389,7 @@ const views = {
     };
     const list = groups[S.tab];
     $("#view").innerHTML = `
-      <div class="top"><h1>Videos</h1><span class="sp"></span><button class="btn pri big" id="nuevo">＋ Nuevo video</button></div>
+      <div class="top"><h1>Videos</h1><span class="sp"></span><button class="btn big" id="nuevo">＋ Nuevo video</button><button class="btn pri big" id="rapido" title="Lo filmaste con el celular: Claude lo edita directo, sin aprobar storyboard">⚡ Video rápido</button></div>
       ${coworkBanner()}
       <div class="tabs">${Object.keys(groups).map(k => `<button class="${k === S.tab ? "on" : ""}" data-tab="${k}">${k[0].toUpperCase() + k.slice(1)} (${groups[k].length})</button>`).join("")}</div>
       ${list.length ? `<div class="jobs">${list.map(t => `
@@ -405,6 +405,12 @@ const views = {
       const titulo = prompt("¿Cómo se llama este video? (por ejemplo: Sofá cama Nórdico – armado)");
       if (!titulo) return;
       const r = await api("/api/trabajo", { method: "POST", body: { titulo } });
+      location.hash = "#/trabajo/" + r.id;
+    };
+    $("#rapido").onclick = async () => {
+      const titulo = prompt("⚡ Video rápido: ¿de qué se trata? (ej: Llegó la mesa Oslo en roble)");
+      if (!titulo) return;
+      const r = await api("/api/trabajo", { method: "POST", body: { titulo, rapido: true } });
       location.hash = "#/trabajo/" + r.id;
     };
   },
@@ -567,7 +573,7 @@ const views = {
       cells.push(`<div class="day ${f === today ? "today" : ""}"><div class="dn">${d}<button class="add" data-add="${f}" title="Agregar">＋</button></div>
         <div class="st small" style="font-size:10.5px;color:var(--ink-3);line-height:1.3">${hint}</div>
         ${moms.map(m => `<div class="mom" title="${esc(m.nota || "")}">${esc(m.nombre)}</div>`).join("")}
-        ${pzs.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">${icon[x.estado] || "💡"} ${esc(x.titulo || "(sin título)")}<div class="st">${esc(x.hora || "")} ${esc(x.formato === "reel" || !x.formato ? (x.formato_video || "reel") : x.formato)}</div></div>`).join("")}
+        ${pzs.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">${icon[x.estado] || "💡"} ${x.produccion === "rapida" ? "⚡" : x.produccion === "cuidada" ? "🎬" : ""}${esc(x.titulo || "(sin título)")}<div class="st">${esc(x.hora || "")} ${esc(x.formato === "reel" || !x.formato ? (x.formato_video || "reel") : x.formato)}</div></div>`).join("")}
       </div>`);
     }
     const n = delMes.length || 1;
@@ -578,6 +584,7 @@ const views = {
         <button class="btn" id="ritmo">⚙️ Ritmo, formatos y equipo</button>
         <button class="btn pri big" id="pedirPlan">🧠 Pedir el plan del mes</button></div>
       ${C.config.propuesta_inicial ? `<div class="notice" style="margin-bottom:14px">Los <b>pilares</b> (los temas fijos de la cuenta) y el <b>ritmo</b> (cuántos videos por semana y qué días) son una propuesta inicial. Revisalos en <b>⚙️ Ritmo, formatos y equipo</b> y completá <b>quién mira</b> los videos y <b>qué equipo tenés</b> antes de pedir el primer plan.</div>` : ""}
+      ${C.config.aviso_volumen ? `<div class="notice" style="margin-bottom:14px">⚡ <b>Pasamos a modo volumen:</b> más videos simples y rápidos (⚡) y pocos cuidados (🎬). El ritmo quedó en <b>${(C.config.ritmo || {}).reels_por_semana} reels por semana</b> con <b>${(C.config.produccion || {}).cuidados_por_semana} cuidado</b>. Revisalo en <b>⚙️ Ritmo, formatos y equipo</b> y ajustalo a lo que tu equipo pueda filmar.</div>` : ""}
       ${pedido ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude tiene que armar el plan de ${esc(C.pedido.mes || "")}</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
       <div class="card">
         <div class="calbar"><button class="btn ghost" id="prevM">‹</button><h2>${meses[M - 1]} ${Y}</h2><button class="btn ghost" id="nextM">›</button>
@@ -731,11 +738,12 @@ const views = {
         ${sg.actualizado ? `<span class="small muted">Últimas: ${esc(sg.actualizado)}</span>` : ""}</div></div>
       ${sg.estado === "pendiente" ? `<div class="card" style="margin-bottom:18px"><h2>⏳ Esperando a Claude</h2><p>Si todavía no le avisaste:</p><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
       ${items.length ? `<div class="ideas">${items.map(x => `<div class="idea ${x.prioridad === "alta" ? "rec" : ""}">
-        <div class="row" style="gap:6px">${x.prioridad ? `<span class="badge ${x.prioridad === "alta" ? "" : "g"}">Prioridad ${esc(x.prioridad)}</span>` : ""}${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.formula ? `<span class="badge g">📐 ${esc(x.formula)}</span>` : ""}${x.duracion ? `<span class="badge g">${esc(x.duracion)} s</span>` : ""}</div>
+        <div class="row" style="gap:6px">${x.prioridad ? `<span class="badge ${x.prioridad === "alta" ? "" : "g"}">Prioridad ${esc(x.prioridad)}</span>` : ""}${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.formula ? `<span class="badge g">📐 ${esc(x.formula)}</span>` : ""}${x.duracion ? `<span class="badge g">${esc(x.duracion)} s</span>` : ""}${x.produccion === "rapida" ? '<span class="badge">⚡ Rápido</span>' : x.produccion === "cuidada" ? '<span class="badge g">🎬 Cuidado</span>' : ""}</div>
         <h3>${esc(x.titulo)}</h3>
         ${x.producto ? `<div class="small"><b>📦 ${esc(x.producto)}</b></div>` : ""}${x.origen ? `<div class="small muted">🔍 ${esc(x.origen)}</div>` : ""}
         <div><div class="k">Por qué ahora</div><div class="v">${esc(x.por_que_ahora || "")}</div></div>
         <div><div class="k">El gancho</div><div class="v">${esc(x.gancho || "")}</div></div>
+        ${x.como_filmar ? `<div><div class="k">Cómo filmarlo</div><div class="v">${esc(x.como_filmar)}</div></div>` : ""}
         ${x.objetivo ? `<div class="small muted">Objetivo: ${esc(x.objetivo)}</div>` : ""}
         ${x.usada ? `<a class="btn" href="#/trabajo/${esc(x.usada)}">Ver el video ›</a>` :
           `<div class="row"><button class="btn pri" data-usar="${x.i}">🎬 Crear este video</button>${x.en_calendario ? '<span class="small muted">📅 En el calendario</span>' : `<button class="btn" data-cal="${x.i}">📅 Al calendario</button>`}<button class="btn ghost" data-desc="${x.i}">Descartar</button></div>`}
@@ -746,7 +754,9 @@ const views = {
     };
     document.querySelectorAll("[data-usar]").forEach(b => b.onclick = async () => {
       const r = await api("/api/sugerencias/usar", { method: "POST", body: { i: +b.dataset.usar } });
-      location.hash = "#/trabajo/" + r.id; setTimeout(() => avisarClaude("¡Video creado! Avisale a Claude para que escriba el guion"), 700);
+      const rap = (sg.items[+b.dataset.usar] || {}).produccion === "rapida";
+      location.hash = "#/trabajo/" + r.id;
+      if (rap) toast("⚡ Video rápido creado: filmalo, cargalo y envialo"); else setTimeout(() => avisarClaude("¡Video creado! Avisale a Claude para que escriba el guion"), 700);
     });
     document.querySelectorAll("[data-cal]").forEach(b => b.onclick = async () => {
       const f = prompt("¿Para qué fecha? (AAAA-MM-DD). Dejalo vacío para agregarla sin fecha.", "");
@@ -829,6 +839,8 @@ function openPieza(pz) {
     <div class="cols2"><div class="field"><label class="f">Formato de video</label><select id="pFv"><option value="">—</option>${FORMATOS_12.map(f => `<option ${pz.formato_video === f ? "selected" : ""}>${f}</option>`).join("")}</select></div>
       <div class="field"><label class="f">Enfoque</label><select id="pEnf"><option value="">—</option>${["Enseñar", "Romper una creencia", "Caso real", "Conectar"].map(f => `<option ${pz.enfoque === f ? "selected" : ""}>${f}</option>`).join("")}</select></div></div>
     <div class="field"><label class="f">Gancho</label><textarea id="pGan" rows="2">${esc(pz.gancho || "")}</textarea></div>
+    <div class="cols2"><div class="field"><label class="f">Producción</label><select id="pProd"><option value="">—</option><option value="rapida" ${pz.produccion === "rapida" ? "selected" : ""}>⚡ Rápida (celular, se edita directo)</option><option value="cuidada" ${pz.produccion === "cuidada" ? "selected" : ""}>🎬 Cuidada (guion y plan de rodaje)</option></select></div>
+      <div class="field"><label class="f">Cómo filmarla (si es rápida)</label><input type="text" id="pCf" value="${esc(pz.como_filmar || "")}" placeholder="Ej: celular fijo, abrir el sofá en una toma"></div></div>
     <div class="field"><label class="f">Notas / por qué</label><textarea id="pNot" rows="2">${esc(pz.notas || "")}</textarea></div>
     <div class="checks" style="margin-bottom:12px">${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].map(([v, l]) => `<label><input type="checkbox" data-can="${v}" ${(pz.canales || []).includes(v) ? "checked" : ""}> ${l}</label>`).join("")}</div>
     <details ${pz.estado === "publicado" ? "open" : ""}><summary>📤 Publicación y resultados</summary>
@@ -850,7 +862,7 @@ function openPieza(pz) {
     return { ...pz, titulo: $("#pTit", m).value, fecha: $("#pFec", m).value.trim(), hora: $("#pHor", m).value.trim(), pilar: $("#pPil", m).value,
       formato: $("#pFor", m).value, producto_id: pr ? pr.id : "", producto: pr ? pr.nombre : (pz.producto_id ? "" : pz.producto || ""),
       estado: $("#pEst", m).value, gancho: $("#pGan", m).value, notas: $("#pNot", m).value,
-      formato_video: $("#pFv", m).value, enfoque: $("#pEnf", m).value,
+      formato_video: $("#pFv", m).value, enfoque: $("#pEnf", m).value, produccion: $("#pProd", m).value, como_filmar: $("#pCf", m).value,
       canales: [...m.querySelectorAll("[data-can]:checked")].map(i => i.dataset.can),
       links: { instagram: $("#pLig", m).value.trim(), tiktok: $("#pLtt", m).value.trim() }, metricas: met2 };
   };
@@ -868,7 +880,7 @@ function openPieza(pz) {
 const FORMATOS_12 = ["Antes y después", "Pregunta y respuesta", "Errores comunes", "Mitos y verdades", "Tutorial", "Ranking",
   "Comparativa", "Historia o caso real", "Escena de doble personaje", "Doble pantalla", "Yap (hablar a cámara)", "Reacciona a una noticia"];
 const DIAS = ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"];
-const DEF_CAL = { formatos_fijos: [], carrusel: { activo: true, dia: "miercoles" }, historias: { activo: true, por_semana: 4, descanso: "domingo" },
+const DEF_CAL = { produccion: { modo: "volumen", cuidados_por_semana: 1 }, formatos_fijos: [], carrusel: { activo: true, dia: "miercoles" }, historias: { activo: true, por_semana: 4, descanso: "domingo" },
   min_horas_entre_reels: 24, publico: "", equipo: { quien_filma: "", quien_aparece: "", horas_semana: "", dias_rodaje_mes: 2, edita: "Claude (app)", notas: "" } };
 
 function openRitmo() {
@@ -889,8 +901,11 @@ function openRitmo() {
       <div class="field"><label class="f">Días de rodaje por mes</label><select id="eDr">${[1, 2, 3, 4, 6, 8].map(v => `<option ${+X.equipo.dias_rodaje_mes === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
     </div>
     <div class="field"><label class="f">Otras limitaciones</label><input type="text" id="eNot" value="${esc(X.equipo.notas)}" placeholder="Ej: solo se puede filmar en el showroom antes de las 10; la fábrica, los viernes"></div>
+    <h3>Modo de producción</h3><p class="small muted" style="margin-top:-4px"><b>Volumen</b>: muchos videos simples filmados con el celular y editados directo (⚡), y pocos cuidados con guion y plan de rodaje (🎬). Publicar más da más oportunidades de que un video funcione; la calidad mínima se mantiene.</p>
+    <div class="cols2"><div class="field"><label class="f">Modo</label><select id="pmM">${[["volumen", "⚡ Volumen (recomendado)"], ["mixto", "Mixto (mitad y mitad)"], ["calidad", "🎬 Calidad (pocos y cuidados)"]].map(([v, l]) => `<option value="${v}" ${(X.produccion || {}).modo === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+      <div class="field"><label class="f">De esos reels, ¿cuántos cuidados por semana?</label><select id="pmC">${[0, 1, 2, 3].map(v => `<option ${+((X.produccion || {}).cuidados_por_semana ?? 1) === v ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
     <h3>Ritmo</h3><p class="small muted" style="margin-top:-4px">Mejor un ritmo que se pueda sostener todo el año que uno ambicioso que se abandona en un mes.</p>
-    <div class="cols2"><div class="field"><label class="f">Reels por semana</label><select id="rN">${[1, 2, 3, 4, 5, 7].map(v => `<option ${+r.reels_por_semana === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
+    <div class="cols2"><div class="field"><label class="f">Reels por semana</label><select id="rN">${[1, 2, 3, 4, 5, 6, 7, 10, 14].map(v => `<option ${+r.reels_por_semana === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="field"><label class="f">Hora habitual</label><input type="text" id="rH" value="${esc(r.hora || "19:00")}"></div></div>
     <div class="field"><label class="f">Días de publicación</label><div class="checks">${dias.map(d => `<label><input type="checkbox" data-dia="${d}" ${(r.dias || []).includes(d) ? "checked" : ""}> ${d[0].toUpperCase() + d.slice(1)}</label>`).join("")}</div></div>
     <h3 style="margin-top:16px">Formatos fijos por día</h3><p class="small muted" style="margin-top:-4px">Mientras la cuenta crece, conviene <b>elegir 2 formatos y repetirlos</b> siempre el mismo día: lo que cambia es el tema, no el formato. Se puede repetir uno en el tercer día.</p>
@@ -899,7 +914,7 @@ function openRitmo() {
       <div class="field"><label class="f">Carrusel semanal (en un día sin reel)</label><select id="cDia"><option value="">Sin carrusel</option>${DIAS.map(d => `<option value="${d}" ${X.carrusel.activo && X.carrusel.dia === d ? "selected" : ""}>${Dname(d)}</option>`).join("")}</select></div>
       <div class="field"><label class="f">Historias por semana</label><select id="hN"><option value="0">Sin historias</option>${[3, 4, 5, 6].map(v => `<option ${X.historias.activo && +X.historias.por_semana === v ? "selected" : ""}>${v}</option>`).join("")}</select></div>
       <div class="field"><label class="f">Día sin historias (descanso)</label><select id="hD">${DIAS.map(d => `<option value="${d}" ${X.historias.descanso === d ? "selected" : ""}>${Dname(d)}</option>`).join("")}</select></div>
-      <div class="field"><label class="f">Mínimo entre reels</label><select id="mH">${[24, 48].map(v => `<option value="${v}" ${+X.min_horas_entre_reels === v ? "selected" : ""}>${v} horas</option>`).join("")}</select></div>
+      <div class="field"><label class="f">Mínimo entre reels</label><select id="mH">${[0, 24, 48].map(v => `<option value="${v}" ${+X.min_horas_entre_reels === v ? "selected" : ""}>${v ? v + " horas" : "Sin mínimo (más de uno por día está bien)"}</option>`).join("")}</select></div>
     </div>
     <div class="field"><label class="f">Lugar para lo que surja (tendencias, novedades)</label><select id="rR">${[10, 20, 30].map(v => `<option value="${v}" ${+r.reactivo === v ? "selected" : ""}>${v} % del mes sin planificar</option>`).join("")}</select></div>
     <h3 style="margin-top:16px">Pilares</h3><p class="small muted" style="margin-top:-4px">Los 3 a 5 temas fijos de la cuenta. Son <b>temas</b> (no "educativo" o "promo"). El de mesas y sillas es el principal.</p>
@@ -916,6 +931,7 @@ function openRitmo() {
     carrusel: { activo: !!$("#cDia", m).value, dia: $("#cDia", m).value || X.carrusel.dia },
     historias: { activo: +$("#hN", m).value > 0, por_semana: +$("#hN", m).value || X.historias.por_semana, descanso: $("#hD", m).value },
     min_horas_entre_reels: +$("#mH", m).value,
+    produccion: { ...(X.produccion || {}), modo: $("#pmM", m).value, cuidados_por_semana: +$("#pmC", m).value },
     ritmo: { reels_por_semana: +$("#rN", m).value, hora: $("#rH", m).value, reactivo: +$("#rR", m).value,
       dias: [...m.querySelectorAll("[data-dia]:checked")].map(i => i.dataset.dia), canales: r.canales || ["instagram", "tiktok"] },
     pilares: [...m.querySelectorAll("[data-pil]")].map((row, k) => ({ id: (cfg.pilares[k] || {}).id || "p" + Date.now() + k,
@@ -1160,6 +1176,11 @@ function actionHTML(j) {
     <span class="small muted">${j.brutos.length ? "Revisá el pedido y envialo." : "Primero cargá al menos un video o foto."}</span></div>`;
   switch (j.estado) {
     case "borrador":
+      if (j.pedido.rapido) {
+        const it = j.pedido.idea_elegida || {};
+        return `<h2>⚡ Video rápido</h2>${it.gancho || it.como_filmar ? `<div class="notice" style="margin-bottom:10px">${it.gancho ? `<b>Gancho:</b> ${esc(it.gancho)}<br>` : ""}${it.como_filmar ? `<b>Cómo filmarlo:</b> ${esc(it.como_filmar)}` : ""}</div>` : ""}
+          <p class="small muted">Filmalo con el celular en una o dos tomas, sin buscar la perfección: que se vea bien el producto y se escuche claro. Cargalo abajo y envialo: <b>Claude lo edita directo</b> (sin storyboard) y te deja 2 versiones con distinto gancho.</p>${send}`;
+      }
       if (j.pedido.flujo === "material" || j.brutos.length)
         return `<h2>Cargá el material y completá el pedido</h2><p class="small muted">Cuando esté todo, enviáselo a Claude. Después vas a poder aprobar un storyboard antes de que edite.</p>${send}
           <p class="small" style="margin-top:12px"><a href="#" id="irCompleto">← Mejor crear el video desde cero con Claude</a></p>`;
@@ -1168,6 +1189,8 @@ function actionHTML(j) {
           <div class="choice main"><h3>✨ Crear desde cero con Claude</h3><p>Claude propone ideas virales, escribe el guion y arma el plan de rodaje con dibujos para los que filman. <b>Recomendado.</b></p>
             <textarea id="ideaTxt" rows="2" placeholder="¿Ya tenés una idea? Escribila acá (opcional). Si no, Claude te propone 5."></textarea>
             <button class="btn pri big" id="pedirIdeas" style="margin-top:10px">💡 Pedir ideas a Claude</button></div>
+          <div class="choice"><h3>⚡ Video rápido</h3><p>Lo filmás con el celular y Claude lo edita directo, sin storyboard. Para sacar volumen.</p>
+            <button class="btn big" id="hacerRapido">Hacerlo rápido</button></div>
           <div class="choice"><h3>🎞️ Ya tengo el material filmado</h3><p>Cargá los videos que ya tenés y Claude los edita.</p>
             <button class="btn big" id="tengoMaterial">Cargar videos</button></div>
         </div>`;
@@ -1304,6 +1327,7 @@ function bindAction(j) {
     if (idea) act("idea_propia", { texto: idea }).then(thenNotify("¡Listo! Avisale a Claude para que escriba el guion"));
     else act("pedir_ideas").then(thenNotify("¡Listo! Avisale a Claude para que proponga ideas"));
   });
+  on("#hacerRapido", async () => { await savePedido({ flujo: "material", rapido: true, directo: true }); refreshJob(true); });
   on("#tengoMaterial", async () => { await savePedido({ flujo: "material" }); refreshJob(true); });
   on("#irCompleto", async e => { e.preventDefault(); await savePedido({ flujo: "" }); refreshJob(true); });
   document.querySelectorAll("[data-idea]").forEach(b => b.onclick = () => {
