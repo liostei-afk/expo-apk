@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.02"
+VERSION = "2026.12.02b"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -509,6 +509,8 @@ def write_cola():
     lines = ["# COLA — lo que Claude tiene que hacer", "",
              f"_Actualizado: {now()}. Esta lista la genera la app; no la edites a mano._", "",
              "Usá la skill **sundesign-editor-reels** y seguí `references/protocolo-app.md`. "
+             "**La versión más nueva de la skill está en `_programa/sundesign-editor-reels/` de esta carpeta** (se actualiza sola): "
+             "leé su `SKILL.md` y usá sus `references/` y `scripts/` en lugar de la copia instalada en Claude. "
              "Procesá los ítems en orden. Al terminar cada uno, actualizá su `estado.json` como dice el protocolo.", ""]
     n = 0
     for d in sorted((ROOT / "trabajos").glob("*")):
@@ -728,6 +730,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"version": VERSION, "carpeta": str(ROOT), "trabajos": trabajos, "estilos": estilos,
                                        "productos": productos, "sugerencias": sugerencias_data(),
                                        "musica": musica, "pendientes": cola_count(),
+                                       "actualizacion": {**UPD, "version": VERSION},
                                        "tendencias": {"dias": tend_dias(read_json(ROOT / "tendencias" / "vigentes.json", {})),
                                                       "cambios": sum(1 for c in read_json(ROOT / "tendencias" / "vigentes.json", {}).get("cambios", []) if c.get("estado", "propuesto") == "propuesto")}, "cowork": COWORK_PROMPT,
                                        "estados": {k: v[0] for k, v in ESTADOS.items()}})
@@ -1289,6 +1292,15 @@ class Handler(BaseHTTPRequestHandler):
                 subprocess.Popen(["xdg-open", str(target)])
             return self.send_json({"ok": True})
 
+        if p == "/api/actualizacion/buscar":
+            buscar_actualizacion()
+            return self.send_json({**UPD, "version": VERSION})
+
+        if p == "/api/reiniciar":
+            self.send_json({"ok": True})
+            threading.Thread(target=lambda: (time.sleep(0.3), reiniciar_app()), daemon=True).start()
+            return
+
         if p == "/api/apagar":  # lo usa una versión nueva de la app para reemplazar a la vieja
             self.send_json({"ok": True})
             threading.Thread(target=lambda: (time.sleep(0.3), os._exit(0)), daemon=True).start()
@@ -1357,6 +1369,90 @@ def running_info():
             return json.loads(r.read().decode("utf-8"))
     except Exception:
         return None
+
+
+# ------------------------------------------------------------------ actualización automática
+# La app se baja sola las versiones nuevas desde GitHub (repositorio público) y las copia en _programa/.
+# Como _programa está en Google Drive, la otra PC recibe los archivos por Drive y solo tiene que reiniciar.
+REPO_RAW = os.environ.get("SUNDESIGN_REPO_RAW") or "https://raw.githubusercontent.com/liostei-afk/expo-apk/claude/jolly-turing-4bu4t0/video-agent/"
+PROG_DIR = APP_DIR.parent                     # _programa (contiene estudio-app y sundesign-editor-reels)
+UPD = {"estado": "sin_revisar", "nueva": "", "error": "", "revisado": ""}
+
+
+def _sha(path):
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 16), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _bajar(url, timeout=30):
+    import urllib.request
+    req = urllib.request.Request(url + ("&" if "?" in url else "?") + f"t={int(time.time())}",
+                                 headers={"User-Agent": "AppSundesign", "Cache-Control": "no-cache"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def buscar_actualizacion():
+    """Compara con el manifiesto publicado; baja solo los archivos que cambiaron."""
+    if PROG_DIR.name.lower() != "_programa" or "--sin-actualizar" in sys.argv:
+        UPD.update(estado="desactivado")
+        return
+    import hashlib
+    import urllib.parse
+    UPD.update(estado="buscando", error="")
+    try:
+        man = json.loads(_bajar(REPO_RAW + "actualizacion.json").decode("utf-8"))
+        nueva = man.get("version", "")
+        UPD["revisado"] = now()
+        if not nueva or nueva == VERSION:
+            UPD.update(estado="al_dia", nueva="")
+            return
+        cambios = [(rel, h) for rel, h in man.get("archivos", {}).items()
+                   if not (PROG_DIR / rel).is_file() or _sha(PROG_DIR / rel) != h]
+        lock = PROG_DIR / ".actualizando"
+        if cambios and lock.exists() and time.time() - lock.stat().st_mtime < 600:
+            UPD.update(estado="otra_pc")   # la otra PC está actualizando; Drive trae los archivos
+            return
+        if cambios:
+            lock.write_text(f"{now()} {VERSION} -> {nueva}\n", encoding="utf-8")
+            try:
+                bajados = []
+                for rel, h in cambios:          # primero bajamos todo; si algo falla no se toca nada
+                    data = _bajar(REPO_RAW + urllib.parse.quote(rel), 60)
+                    if hashlib.sha256(data).hexdigest() != h:
+                        raise ValueError(f"El archivo {rel} llegó incompleto")
+                    bajados.append((rel, data))
+                for rel, data in bajados:
+                    dest = PROG_DIR / rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    tmp = dest.with_name(dest.name + ".nuevo")
+                    tmp.write_bytes(data)
+                    tmp.replace(dest)
+            finally:
+                lock.unlink(missing_ok=True)
+        UPD.update(estado="lista", nueva=nueva, cambios=len(cambios), notas=man.get("notas", ""))
+    except Exception as e:  # sin internet, GitHub caído, etc.: se reintenta más tarde
+        UPD.update(estado="error", error=str(e)[:200])
+
+
+def actualizador():
+    time.sleep(5)
+    while True:
+        buscar_actualizacion()
+        time.sleep(6 * 3600)
+
+
+def reiniciar_app():
+    """Arranca la versión nueva (que cierra a esta, ver main) sin abrir otra ventana."""
+    exe = Path(sys.executable)
+    if exe.name.lower() == "python.exe" and exe.with_name("pythonw.exe").exists():
+        exe = exe.with_name("pythonw.exe")
+    kw = {"creationflags": 0x00000008 | 0x00000200} if os.name == "nt" else {"start_new_session": True}
+    subprocess.Popen([str(exe), str(APP_DIR / "app.py"), "--sin-ventana"], cwd=str(APP_DIR), close_fds=True, **kw)
 
 
 def crear_acceso_directo():
@@ -1435,6 +1531,7 @@ def main():
     ensure_workspace()
     srv = ThreadingHTTPServer((HOST, PORT), Handler)
     threading.Thread(target=crear_acceso_directo, daemon=True).start()
+    threading.Thread(target=actualizador, daemon=True).start()
     if "--sin-ventana" not in sys.argv:
         threading.Timer(0.6, open_window).start()
     print(f"App Sundesign en http://{HOST}:{PORT}/  ·  carpeta: {ROOT}")

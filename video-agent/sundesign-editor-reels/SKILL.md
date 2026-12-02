@@ -5,6 +5,8 @@ description: Especialista en reels virales y marketing en redes de Sundesign Mue
 
 # Editor de Reels y TikToks — Sundesign Muebles
 
+> **Siempre la versión más nueva:** si la carpeta conectada tiene `_programa/sundesign-editor-reels/SKILL.md`, esa copia se actualiza sola desde la App Sundesign y **manda sobre esta**: leela y usá sus `references/` y `scripts/` (rutas `_programa/sundesign-editor-reels/...`). Esta copia instalada en Claude es solo el respaldo.
+
 Convertís material crudo en videos verticales listos para publicar, con el estilo que la marca ya usa. Vos decidís la edición mirando y escuchando el material; los scripts hacen el trabajo pesado:
 
 | Script | Para qué |

@@ -208,6 +208,8 @@ details summary { cursor: pointer; font-family: "Oswald"; font-size: 15px; }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: grid; place-items: center; z-index: 40; cursor: zoom-out; padding: 20px; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 .notice { background: var(--yellow-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+.upd { background: var(--yellow); color: #1d1d1b; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 13px; }
+.upd span { font-size: 12px; }
 .notice.red { background: var(--red-soft); }
 ol.help li { margin-bottom: 10px; line-height: 1.5; }
 @media (max-width: 980px) {
@@ -345,8 +347,20 @@ async function loadInicio() {
   ns.hidden = !nsug || S.inicio.sugerencias.estado === "pendiente"; ns.textContent = nsug;
   const nt = $("#navTend"), T = S.inicio.tendencias || {};
   nt.hidden = !(T.cambios || T.dias == null || T.dias > 35); nt.textContent = T.cambios || "!";
-  $("#foot").innerHTML = `Carpeta de trabajo:<br>${esc(S.inicio.carpeta)}`;
+  const U = S.inicio.actualizacion || {};
+  $("#foot").innerHTML = (U.estado === "lista" ? `<div class="upd">⬆️ <b>Versión nueva instalada</b><br><span>${esc(U.notas || "Mejoras de la app")}</span><button class="btn pri" id="reiniciar" style="margin-top:8px;width:100%">Reiniciar la app</button></div>` : "")
+    + `Carpeta de trabajo:<br>${esc(S.inicio.carpeta)}<br><span style="opacity:.6">Versión ${esc(U.version || "")}</span>`;
+  if ($("#reiniciar")) $("#reiniciar").onclick = reiniciarApp;
   return S.inicio;
+}
+async function reiniciarApp() {
+  try { await api("/api/reiniciar", { method: "POST", body: {} }); } catch { }
+  document.body.innerHTML = '<div style="display:grid;place-items:center;height:100vh;font:600 20px system-ui">⬆️ Actualizando la App Sundesign…</div>';
+  for (let k = 0; k < 40; k++) {
+    await new Promise(r => setTimeout(r, 1000));
+    try { const r = await fetch("/api/inicio", { cache: "no-store" }); if (r.ok) { const d = await r.json(); if (d.version !== S.inicio.version) { location.reload(); return; } } } catch { }
+  }
+  location.reload();
 }
 function coworkBanner() {
   const n = S.inicio.pendientes;
@@ -793,6 +807,8 @@ const views = {
         <li><b>Publicá</b>: descargá el video, copiá el texto de la publicación y subilo a Instagram o TikTok. Después marcalo como publicado.</li>
       </ol>
       <p class="small muted">Cada vez que le toca a Claude (al enviar, al aprobar y al pedir una corrección) aparece el botón <b>📨 Avisar a Claude</b>.</p>
+      <div class="notice" style="margin-top:16px">⬆️ <b>Actualizaciones automáticas.</b> La app busca versiones nuevas sola (al abrirse y cada 6 horas) y las instala. Cuando hay una, aparece abajo a la izquierda el botón <b>Reiniciar la app</b>. Versión actual: <b>${esc((d.actualizacion || {}).version || "")}</b>.
+        <span id="updEst" class="small muted"></span><br><button class="btn" id="buscarUpd" style="margin-top:8px">Buscar actualizaciones ahora</button></div>
       <details style="margin-top:20px"><summary>Para el administrador: instalación (una sola vez)</summary>
       <ol class="help small">
         <li>Tener Claude (plan pago) con la app de escritorio y <b>Cowork</b>.</li>
@@ -812,6 +828,10 @@ const views = {
         <div class="card small"><h3>Si algo no anda</h3>
         <p>¿Claude no hace nada? Fijate que en Cowork esté conectada <b>esta</b> carpeta y la skill instalada.</p>
         <p>¿La app no abre? Cerrá la ventana y volvé a tocar el ícono del escritorio.</p></div></div></div>`;
+    $("#buscarUpd").onclick = async () => { $("#updEst").textContent = " Buscando…";
+      const u = await api("/api/actualizacion/buscar", { method: "POST", body: {} });
+      $("#updEst").textContent = " " + ({ al_dia: "Estás al día ✓", lista: "Hay una versión nueva: tocá «Reiniciar la app» abajo a la izquierda.", otra_pc: "La otra PC la está bajando; esperá unos minutos.", desactivado: "En esta instalación las actualizaciones están desactivadas.", error: "No se pudo revisar (¿hay internet?): " + (u.error || "") }[u.estado] || u.estado);
+      loadInicio(); };
     $("#cambiar").onclick = async () => {
       if (!confirm("¿Usar esta carpeta como carpeta de trabajo? Lo que esté en la anterior no se mueve.")) return;
       try { await api("/api/carpeta", { method: "POST", body: { carpeta: $("#carp").value } }); toast("Carpeta cambiada"); views.ayuda(); }
