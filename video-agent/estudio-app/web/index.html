@@ -180,6 +180,10 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .steps { display: flex; gap: 0; margin: 4px 0 22px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
 .steps div { flex: 1; padding: 10px 12px; font-family: "Oswald"; font-size: 14px; color: var(--ink-3); border-right: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
 .steps div:last-child { border-right: 0; }
+.steps { pointer-events: none; } .steps [data-vpaso] { pointer-events: auto; }
+#material.embebido { box-shadow: none; border: 0; padding: 0; background: none; }
+#material.embebido h2 { font-size: 16px; margin-bottom: 8px; }
+details#pedido summary { cursor: pointer; }
 .steps i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--gray-soft); font-size: 12px; }
 .steps .done { color: var(--ink-2); } .steps .done i { background: var(--green); color: #fff; }
 .steps .now { color: var(--ink); background: var(--yellow-soft); } .steps .now i { background: var(--yellow); }
@@ -488,16 +492,16 @@ const views = {
       <section class="card action" id="action" style="margin-bottom:20px"></section>
       <div class="grid2">
         <div class="stack">
-          <section class="card" id="material">
-            <h2>1 · Material</h2>
-            <div class="drop" id="drop"><b>Arrastrá acá los videos crudos y las fotos</b>o hacé clic para elegirlos · pueden pesar lo que sea</div>
+          <div id="matHome"><section class="card" id="material">
+            <h2 id="matTit">📱 Lo que filmaste</h2>
+            <div class="drop" id="drop"><b>Arrastrá acá los videos y las fotos</b>o hacé clic para elegirlos · pueden pesar lo que sea</div>
             <ul class="files" id="brutos"></ul>
-            <div class="field" style="margin-top:16px"><label class="f">Guion o lo que se dice en el video</label>
-              <textarea id="guion" rows="6" placeholder="Pegá el guion, o escribí los puntos clave que tiene que decir el video.">${esc(j.guion)}</textarea>
-              <div class="hint">Si el presentador habla, Claude transcribe el audio igual: el guion sirve para saber qué se quiso decir y detectar errores.</div></div>
-          </section>
-          <section class="card" id="pedido">
-            <h2>2 · Pedido</h2>
+            <div class="field" id="guionField" style="margin-top:16px"><label class="f">¿Querés aclarar algo de lo que se dice? (opcional)</label>
+              <textarea id="guion" rows="3" placeholder="No hace falta: Claude escucha el video. Solo si querés marcar algo (ej: «el precio que dije está mal»).">${esc(j.guion)}</textarea></div>
+          </section></div>
+          <details class="card" id="pedido">
+            <summary><b>⚙️ Opciones del video</b> <span class="muted small">· no hace falta tocar nada: Claude decide según el estilo de la marca</span></summary>
+            <div style="margin-top:14px"></div>
             <div class="prodpick"><label class="f">📦 Producto del catálogo</label>
               <div class="row" style="flex-wrap:nowrap"><select id="prodSel"><option value="">— Ninguno / otro (escribilo abajo) —</option>${(S.inicio.productos || []).map(x => `<option value="${x.id}" ${p.producto_id === x.id ? "selected" : ""}>${esc(x.nombre)}${x.nuevo ? " · NUEVO" : ""}</option>`).join("")}</select>
               ${p.producto_id ? `<a class="btn ghost" style="white-space:nowrap" href="#/productos/${p.producto_id}">Ver ficha</a>` : ""}</div>
@@ -529,7 +533,7 @@ const views = {
             </div>
             <div class="field"><label class="f">Notas para Claude</label><textarea data-k="notas" rows="3" placeholder="Ej: en el segundo 20 me equivoqué con el precio, no lo uses. Que se vea bien la tela.">${esc(p.notas || "")}</textarea></div>
             <div class="hint" id="saved">Los cambios se guardan solos.</div>
-          </section>
+          </details>
         </div>
         <div class="stack">
           <section class="card"><h2>Historial</h2><ul class="timeline" id="hist"></ul></section>
@@ -1303,6 +1307,10 @@ function renderJobDynamic() {
     $("#steps").innerHTML = ["💡 Idea", "✍️ Guion", "🎥 Plan de rodaje", "📱 Rodaje", "🎬 Edición", "📤 Publicar"].map((n, i) =>
       `<div class="${i < cur ? "done" : i === cur ? "now" : ""}" ${i < cur ? `data-vpaso="${i}" title="Tocá para volver a ver esto" style="cursor:pointer"` : ""}><i>${i < cur ? "✓" : i + 1}</i>${n}</div>`).join("");
     $("#steps").querySelectorAll("[data-vpaso]").forEach(el => el.onclick = () => verPasoAnterior(j, +el.dataset.vpaso));
+  } else if (j.pedido.rapido) {
+    const cur = { borrador: 0, bloqueado: 0, pendiente: 1, aprobado: 1, editando: 1, correccion: 1, listo: 2, publicado: 3, archivado: 3 }[j.estado] ?? 0;
+    $("#steps").innerHTML = ["📱 Filmar y subir", "🤖 Claude edita", "👀 Revisar", "📤 Publicar"].map((n, i) =>
+      `<div class="${i < cur ? "done" : i === cur ? "now" : ""}"><i>${i < cur ? "✓" : i + 1}</i>${n}</div>`).join("");
   } else {
     const cur = STEP_OF[j.estado] ?? 0;
     $("#steps").innerHTML = ["Material", "Pedido", "Storyboard", "Edición", "Publicar"].map((n, i) =>
@@ -1319,7 +1327,15 @@ function renderJobDynamic() {
   const H = j.estado_json.historial || [];
   $("#hist").innerHTML = H.slice().reverse().map(h => `<li class="${h.quien === "claude" ? "c" : "o"}"><b>${esc(h.evento)}</b> <span class="muted small">· ${esc(h.fecha)} · ${h.quien === "claude" ? "Claude" : "Operador"}</span>${h.texto ? `<div class="q">${esc(h.texto)}</div>` : ""}</li>`).join("");
   $("#action").className = "card action" + (j.quien === "claude" ? " wait" : "");
+  $("#matHome").appendChild($("#material"));   // por si estaba adentro de la tarjeta de arriba
   $("#action").innerHTML = actionHTML(j);
+  const rapidoBorrador = j.pedido.rapido && ["borrador", "bloqueado"].includes(j.estado);
+  $("#guionField").hidden = !!j.pedido.rapido;
+  if (rapidoBorrador && $("#dropSlot")) {    // video rápido: se sube directo en la tarjeta de arriba
+    $("#dropSlot").appendChild($("#material"));
+    $("#material").classList.add("embebido"); $("#matTit").textContent = "2. Subí acá lo que filmaste";
+    $("#material").hidden = false;
+  } else { $("#material").classList.remove("embebido"); $("#matTit").textContent = "📱 Lo que filmaste"; }
   bindAction(j);
 }
 
@@ -1359,18 +1375,25 @@ function verPasoAnterior(j, i) {
 function actionHTML(j) {
   const sb = j.storyboards, vids = j.videos, T = j.textos;
   const send = `<div class="row" style="margin-top:12px"><button class="btn pri big" id="enviar" ${j.brutos.length ? "" : "disabled"}>🚀 Enviar a Claude</button>
-    <span class="small muted">${j.brutos.length ? "Revisá el pedido y envialo." : "Primero cargá al menos un video o foto."}</span></div>`;
+    <span class="small muted">${j.brutos.length ? "¡Listo! Envialo." : "Primero subí al menos un video o foto."}</span></div>`;
   switch (j.estado) {
     case "borrador":
       if (j.pedido.rapido) {
         const it = j.pedido.idea_elegida || {};
-        return `<h2>⚡ Video rápido</h2>${it.gancho || it.como_filmar ? `<div class="notice" style="margin-bottom:10px">${it.gancho ? `<b>Gancho:</b> ${esc(it.gancho)}<br>` : ""}${it.como_filmar ? `<b>Cómo filmarlo:</b> ${esc(it.como_filmar)}` : ""}</div>` : ""}
-          <p class="small muted">Filmalo con el celular en una o dos tomas, sin buscar la perfección: que se vea bien el producto y se escuche claro. Cargalo abajo y envialo: <b>Claude lo edita directo</b> (sin storyboard) y te deja 2 versiones con distinto gancho.</p>${send}`;
+        return `<h2>⚡ Video rápido</h2>
+          ${it.resumen ? `<div class="resumen"><div class="k">De qué se trata</div>${esc(it.resumen)}</div>` : ""}
+          <h3 style="margin-top:14px">1. Filmalo con el celu</h3>
+          ${it.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(it.gancho)}</div>` : ""}
+          ${it.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(it.como_filmar)}</div>` : ""}
+          <p class="small muted" style="margin:8px 0 0">Una o dos tomas, sin buscar la perfección: que se vea bien el mueble y se escuche claro. No hace falta guion.</p>
+          <div id="dropSlot" style="margin-top:16px"></div>
+          <h3 style="margin-top:16px">3. Enviáselo a Claude</h3>
+          <p class="small muted" style="margin:0">Lo edita directo y te deja 2 versiones con distinto gancho para que elijas.</p>${send}`;
       }
       if (j.pedido.flujo === "material" || j.brutos.length)
-        return `<h2>Cargá el material y completá el pedido</h2><p class="small muted">Cuando esté todo, enviáselo a Claude. Después vas a poder aprobar un storyboard antes de que edite.</p>${send}
+        return `<h2>Subí lo que filmaste</h2><p class="small muted">Cuando esté todo, enviáselo a Claude. Después vas a poder aprobar un storyboard antes de que edite.</p>${send}
           <p class="small" style="margin-top:12px"><a href="#" id="irCompleto">← Mejor crear el video desde cero con Claude</a></p>`;
-      return `<h2>¿Cómo arrancamos este video?</h2><p class="small muted">Completá el pedido de abajo (producto, objetivo, para quién) y elegí:</p>
+      return `<h2>¿Cómo arrancamos este video?</h2><p class="small muted">Elegí una opción:</p>
         <div class="choices">
           <div class="choice main"><h3>✨ Crear desde cero con Claude</h3><p>Claude propone ideas virales, escribe el guion y arma el plan de rodaje con dibujos para los que filman. <b>Recomendado.</b></p>
             <textarea id="ideaTxt" rows="2" placeholder="¿Ya tenés una idea? Escribila acá (opcional). Si no, Claude te propone 5."></textarea>

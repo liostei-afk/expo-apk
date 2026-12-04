@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.04c"
+VERSION = "2026.12.04d"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
