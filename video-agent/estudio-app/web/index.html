@@ -31,6 +31,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav a:hover { background: #2c2c29; color: #fff; }
 .nav a.on { background: var(--yellow); color: var(--ink); }
 .nav .count { margin-left: auto; background: var(--yellow); color: var(--ink); border-radius: 20px; font-size: 12px; padding: 1px 8px; font-family: "Segoe UI", sans-serif; font-weight: 700; }
+.navsec { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: #8a8a82; margin: 14px 12px 2px; }
+.nav a.sub { font-size: 14px; padding: 6px 12px; color: #b9b9b1; } .nav a.sub.on { color: var(--ink); }
 .nav a.on .count { background: var(--ink); color: var(--yellow); }
 .side .foot { margin-top: auto; font-size: 12px; color: #9a9a92; line-height: 1.5; word-break: break-all; }
 /* principal */
@@ -86,6 +88,16 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
 .idea { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
 .idea.rec { border: 2px solid var(--yellow); }
+.opciones { display: grid; gap: 8px; }
+.card.hoy { border: 3px solid var(--yellow); max-width: 760px; }
+.lista { display: grid; gap: 8px; max-width: 760px; }
+.lista .li { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.lista .li .t { flex: 1; min-width: 0; font-family: "Oswald"; font-size: 16px; } .lista .li .btn { padding: 7px 12px; }
+.big1 { background: var(--yellow-soft); border-radius: 12px; padding: 12px 14px; font-size: 17px; line-height: 1.35; margin-top: 8px; }
+.big1 .k, .k { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink-3); margin-bottom: 2px; }
+.opc { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.opc b { font-family: "Oswald"; font-size: 17px; font-weight: 600; } .opc span { font-size: 13px; color: var(--ink-3); }
+.opc.rec { border: 2px solid var(--yellow); } .opc:hover:not(:disabled) { background: var(--yellow-soft); } .opc:disabled { opacity: .5; cursor: not-allowed; }
 .idea h3 { margin: 0; font-size: 18px; } .idea .k { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink-3); }
 .idea .v { font-size: 14px; } .idea .btn { margin-top: auto; align-self: flex-start; }
 .badge { display: inline-block; background: var(--yellow); border-radius: 20px; padding: 2px 9px; font-size: 12px; font-weight: 700; }
@@ -128,6 +140,20 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .legend span::before { content: ""; display: inline-block; width: 11px; height: 11px; border-radius: 3px; background: var(--c); margin-right: 6px; vertical-align: -1px; }
 .mixbar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--gray-soft); margin: 8px 0 4px; }
 .mixbar i { display: block; height: 100%; }
+.wsum { font-size: 15px; margin: -8px 0 14px; color: var(--ink-2); }
+.week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 10px; }
+.wday { background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 260px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.wday.today { border: 3px solid var(--yellow); box-shadow: var(--shadow); }
+.wday.past { opacity: .6; }
+.wd { font-family: "Oswald"; font-size: 15px; display: flex; align-items: baseline; gap: 6px; }
+.wd span { font-size: 22px; font-weight: 600; } .wd em { margin-left: auto; font-style: normal; background: var(--yellow); border-radius: 6px; padding: 0 6px; font-size: 12px; }
+.wpz { border-radius: 10px; background: #fbfaf7; border: 1px solid var(--line); border-left: 6px solid var(--c, #ccc); padding: 8px 9px; cursor: pointer; }
+.wpz:hover { background: var(--yellow-soft); } .wpz.done { opacity: .65; }
+.wpz .t { font-family: "Oswald"; font-size: 15.5px; font-weight: 500; line-height: 1.2; } .wpz .s { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
+.toca { font-size: 13px; color: var(--ink-3); border: 1px dashed var(--line); border-radius: 10px; padding: 8px; text-align: center; }
+.wadd { margin-top: auto; border: 1px dashed var(--line); background: none; border-radius: 10px; color: var(--ink-3); cursor: pointer; font-size: 18px; padding: 4px; }
+.wadd:hover { background: var(--gray-soft); }
+@media (max-width: 1100px) { .week { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .wday { min-height: 150px; } }
 .modal .box.wide { max-width: 760px; max-height: 90vh; overflow: auto; }
 .met { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
 @media (max-width: 980px) { .day { min-height: 80px; } .cal { gap: 3px; } .pz .st { display: none; } }
@@ -214,7 +240,7 @@ details summary { cursor: pointer; font-family: "Oswald"; font-size: 15px; }
 ol.help li { margin-bottom: 10px; line-height: 1.5; }
 @media (max-width: 980px) {
   .app { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; }
-  .brand { margin: 0 12px 0 0; } .side .foot { display: none; } .nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  .brand { margin: 0 12px 0 0; } .side .foot { display: none; } .nav { display: flex; gap: 4px; flex-wrap: wrap; } .navsec { display: none; }
   main { padding: 20px 16px 50px; } .grid2, .player, .cols2 { grid-template-columns: 1fr; }
   .banner { grid-template-columns: 1fr; } .steps { flex-wrap: wrap; } .steps div { flex: 1 1 45%; }
 }
@@ -225,15 +251,18 @@ ol.help li { margin-bottom: 10px; line-height: 1.5; }
   <aside class="side">
     <div class="brand"><img src="/web/logo.png" alt=""><div><b>APP<br>SUNDESIGN</b><small>Central de marketing</small></div></div>
     <nav class="nav">
-      <a href="#/" data-nav="trabajos">🎬 Videos <span class="count" id="navCount" hidden></span></a>
-      <a href="#/calendario" data-nav="calendario">📅 Calendario</a>
-      <a href="#/sugerencias" data-nav="sugerencias">🧠 Sugerencias <span class="count" id="navSug" hidden></span></a>
-      <a href="#/tendencias" data-nav="tendencias">📡 Tendencias <span class="count" id="navTend" hidden></span></a>
-      <a href="#/referentes" data-nav="referentes">🔍 Competencia</a>
-      <a href="#/productos" data-nav="productos">📦 Productos</a>
-      <a href="#/estilos" data-nav="estilos">🎨 Estilos</a>
-      <a href="#/musica" data-nav="musica">🎵 Música</a>
-      <a href="#/ayuda" data-nav="ayuda">❓ Ayuda</a>
+      <a href="#/calendario" data-nav="calendario">📅 Esta semana</a>
+      <a href="#/sugerencias" data-nav="sugerencias">💡 Ideas <span class="count" id="navSug" hidden></span></a>
+      <a href="#/produccion" data-nav="produccion">🎬 Producción <span class="count" id="navCount" hidden></span></a>
+      <div class="navsec">Referentes</div>
+      <a href="#/referentes" data-nav="referentes" class="sub">🛋️ Muebles y deco</a>
+      <a href="#/marketing" data-nav="marketing" class="sub">🎓 Marketing digital</a>
+      <div class="navsec">Configuración</div>
+      <a href="#/productos" data-nav="productos" class="sub">📦 Productos</a>
+      <a href="#/estilos" data-nav="estilos" class="sub">🎨 Estilos</a>
+      <a href="#/musica" data-nav="musica" class="sub">🎵 Música</a>
+      <a href="#/tendencias" data-nav="tendencias" class="sub">📡 Tendencias <span class="count" id="navTend" hidden></span></a>
+      <a href="#/ayuda" data-nav="ayuda" class="sub">❓ Ayuda</a>
     </nav>
     <div class="foot" id="foot"></div>
   </aside>
@@ -346,7 +375,7 @@ async function loadInicio() {
   const ns = $("#navSug"), nsug = (S.inicio.sugerencias.items || []).filter(x => !x.usada && !x.descartada).length;
   ns.hidden = !nsug || S.inicio.sugerencias.estado === "pendiente"; ns.textContent = nsug;
   const nt = $("#navTend"), T = S.inicio.tendencias || {};
-  nt.hidden = !(T.cambios || T.dias == null || T.dias > 35); nt.textContent = T.cambios || "!";
+  nt.hidden = !T.cambios; nt.textContent = T.cambios || "";
   const U = S.inicio.actualizacion || {};
   $("#foot").innerHTML = (U.estado === "lista" ? `<div class="upd">⬆️ <b>Versión nueva instalada</b><br><span>${esc(U.notas || "Mejoras de la app")}</span><button class="btn pri" id="reiniciar" style="margin-top:8px;width:100%">Reiniciar la app</button></div>` : "")
     + `Carpeta de trabajo:<br>${esc(S.inicio.carpeta)}<br><span style="opacity:.6">Versión ${esc(U.version || "")}</span>`;
@@ -403,9 +432,9 @@ const views = {
     };
     const list = groups[S.tab];
     $("#view").innerHTML = `
-      <div class="top"><h1>Videos</h1><span class="sp"></span><button class="btn big" id="nuevo">＋ Nuevo video</button><button class="btn pri big" id="rapido" title="Lo filmaste con el celular: Claude lo edita directo, sin aprobar storyboard">⚡ Video rápido</button></div>
+      <div class="top"><h1>Producción</h1><span class="sp"></span><button class="btn pri big" id="nuevo">＋ Nuevo</button></div>
       ${coworkBanner()}
-      <div class="tabs">${Object.keys(groups).map(k => `<button class="${k === S.tab ? "on" : ""}" data-tab="${k}">${k[0].toUpperCase() + k.slice(1)} (${groups[k].length})</button>`).join("")}</div>
+      <div class="tabs">${Object.keys(groups).map(k => `<button class="${k === S.tab ? "on" : ""}" data-tab="${k}">${{ activos: "En curso", publicados: "Publicados", archivados: "Archivados" }[k]} (${groups[k].length})</button>`).join("")}</div>
       ${list.length ? `<div class="jobs">${list.map(t => `
         <a class="job" href="#/trabajo/${t.id}">
           <div class="thumb" style="${t.miniatura ? `background-image:url('${file(t.miniatura)}?${t.actualizado}')` : ""}">${t.miniatura ? "" : "🎞️"}</div>
@@ -413,19 +442,27 @@ const views = {
             <span class="chip ${t.quien}">${t.quien === "operador" && t.estado !== "borrador" ? "Te toca · " : ""}${esc(t.estado_txt)}</span>
             <div class="m">${t.versiones ? `${t.versiones} versión${t.versiones > 1 ? "es" : ""} · ` : ""}${esc(t.actualizado)}</div></div>
         </a>`).join("")}</div>`
-        : `<div class="card empty"><b>${S.tab === "activos" ? "Todavía no hay videos en curso" : "Nada por acá"}</b>${S.tab === "activos" ? "Tocá «Nuevo video» para cargar el primer crudo." : ""}</div>`}`;
+        : `<div class="card empty"><b>${S.tab === "activos" ? "No hay nada en curso" : "Nada por acá"}</b>${S.tab === "activos" ? "Tocá «＋ Nuevo» para cargar lo que filmaste." : ""}</div>`}`;
     $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; views.trabajos(); });
-    $("#nuevo").onclick = async () => {
-      const titulo = prompt("¿Cómo se llama este video? (por ejemplo: Sofá cama Nórdico – armado)");
-      if (!titulo) return;
-      const r = await api("/api/trabajo", { method: "POST", body: { titulo } });
-      location.hash = "#/trabajo/" + r.id;
-    };
-    $("#rapido").onclick = async () => {
-      const titulo = prompt("⚡ Video rápido: ¿de qué se trata? (ej: Llegó la mesa Oslo en roble)");
-      if (!titulo) return;
-      const r = await api("/api/trabajo", { method: "POST", body: { titulo, rapido: true } });
-      location.hash = "#/trabajo/" + r.id;
+    $("#nuevo").onclick = () => {
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = `<div class="box"><h2>Nuevo</h2>
+        <div class="field"><label class="f">¿De qué se trata?</label><input type="text" id="nTit" placeholder="Ej: Llegó la mesa Oslo en roble"></div>
+        <div class="opciones" style="margin-top:12px">
+          <button class="opc rec" data-t="rapido"><b>⚡ Video rápido</b><span>Lo filmaste con el celu. Claude lo edita directo, sin aprobar nada.</span></button>
+          <button class="opc" data-t="video"><b>🎬 Video cuidado</b><span>Con guion y storyboard. Para lanzamientos o anuncios.</span></button>
+          <button class="opc" disabled><b>🖼️ Imagen o carrusel</b><span>Próximamente.</span></button>
+        </div>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="cx">Cancelar</button></div></div>`;
+      document.body.appendChild(m);
+      $("#cx", m).onclick = () => m.remove();
+      setTimeout(() => $("#nTit", m).focus(), 50);
+      m.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => {
+        const titulo = $("#nTit", m).value.trim();
+        if (!titulo) { toast("Escribí de qué se trata", true); $("#nTit", m).focus(); return; }
+        const r = await api("/api/trabajo", { method: "POST", body: { titulo, rapido: b.dataset.t === "rapido" } });
+        m.remove(); location.hash = "#/trabajo/" + r.id;
+      });
     };
   },
 
@@ -437,7 +474,7 @@ const views = {
     const estilos = S.inicio.estilos;
     const musica = S.inicio.musica;
     $("#view").innerHTML = `
-      <div class="top"><a href="#/" class="btn ghost">← Videos</a><h1 style="font-size:28px">${esc(p.titulo || j.id)}</h1>
+      <div class="top"><a href="#/produccion" class="btn ghost">← Producción</a><h1 style="font-size:28px">${esc(p.titulo || j.id)}</h1>
         <span class="chip ${j.quien}" id="chip">${esc(j.estado_txt)}</span><span class="sp"></span>
         <button class="btn ghost" onclick="api('/api/abrir-carpeta',{method:'POST',body:{trabajo:'${j.id}'}})">📂 Abrir carpeta</button></div>
       <div class="steps" id="steps"></div>
@@ -561,102 +598,37 @@ const views = {
     await loadInicio();
     const C = await api("/api/calendario");
     S.cal = C;
-    const ym = S.calMes || new Date().toISOString().slice(0, 7);
-    S.calMes = ym;
-    const [Y, M] = ym.split("-").map(Number);
-    const first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate();
-    const offset = (first.getDay() + 6) % 7; // lunes primero
-    const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-    const pil = Object.fromEntries((C.config.pilares || []).map(x => [x.id, x]));
-    const icon = { idea: "💡", en_produccion: "🎬", listo: "✅", programado: "🗓️", publicado: "📤" };
-    const stTxt = { idea: "Idea", en_produccion: "En producción", listo: "Listo para publicar", programado: "Programado", publicado: "Publicado" };
-    const today = new Date().toISOString().slice(0, 10);
-    const delMes = C.piezas.filter(x => (x.fecha || "").startsWith(ym));
-    const sinFecha = C.piezas.filter(x => !x.fecha);
-    const cells = [];
-    for (let k = 0; k < offset; k++) cells.push(`<div class="day out"></div>`);
-    const H = { ...DEF_CAL.historias, ...(C.config.historias || {}) }, CR = { ...DEF_CAL.carrusel, ...(C.config.carrusel || {}) };
-    const FF = Object.fromEntries((C.config.formatos_fijos || []).map(x => [x.dia, x.formato]));
-    const dname = dt => DIAS[(dt.getDay() + 6) % 7];
-    for (let d = 1; d <= days; d++) {
-      const f = `${ym}-${String(d).padStart(2, "0")}`, dn = dname(new Date(Y, M - 1, d));
-      const hint = [ (C.config.ritmo || {}).dias && C.config.ritmo.dias.includes(dn) ? `🎬 ${esc(FF[dn] || "reel")}` : "",
-        CR.activo && CR.dia === dn ? "🖼️ carrusel" : "", H.activo ? (H.descanso === dn ? "😴 sin historias" : "📱 historias") : "" ].filter(Boolean).join(" · ");
-      const moms = (C.momentos || []).filter(m => m.fecha === f);
-      const pzs = C.piezas.filter(x => x.fecha === f);
-      cells.push(`<div class="day ${f === today ? "today" : ""}"><div class="dn">${d}<button class="add" data-add="${f}" title="Agregar">＋</button></div>
-        <div class="st small" style="font-size:10.5px;color:var(--ink-3);line-height:1.3">${hint}</div>
-        ${moms.map(m => `<div class="mom" title="${esc(m.nota || "")}">${esc(m.nombre)}</div>`).join("")}
-        ${pzs.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">${icon[x.estado] || "💡"} ${x.produccion === "rapida" ? "⚡" : x.produccion === "cuidada" ? "🎬" : ""}${esc(x.titulo || "(sin título)")}<div class="st">${esc(x.hora || "")} ${esc(x.formato === "reel" || !x.formato ? (x.formato_video || "reel") : x.formato)}</div></div>`).join("")}
-      </div>`);
-    }
-    const n = delMes.length || 1;
-    const mix = (C.config.pilares || []).map(pp => ({ ...pp, cant: delMes.filter(x => x.pilar === pp.id).length }));
-    const pedido = C.pedido.estado === "pendiente";
-    $("#view").innerHTML = `
-      <div class="top"><h1>Calendario</h1><span class="sp"></span>
-        <button class="btn" id="ritmo">⚙️ Ritmo, formatos y equipo</button>
-        <button class="btn pri big" id="pedirPlan">🧠 Pedir el plan del mes</button></div>
-      ${C.config.propuesta_inicial ? `<div class="notice" style="margin-bottom:14px">Los <b>pilares</b> (los temas fijos de la cuenta) y el <b>ritmo</b> (cuántos videos por semana y qué días) son una propuesta inicial. Revisalos en <b>⚙️ Ritmo, formatos y equipo</b> y completá <b>quién mira</b> los videos y <b>qué equipo tenés</b> antes de pedir el primer plan.</div>` : ""}
-      ${C.config.aviso_volumen ? `<div class="notice" style="margin-bottom:14px">⚡ <b>Pasamos a modo volumen:</b> más videos simples y rápidos (⚡) y pocos cuidados (🎬). El ritmo quedó en <b>${(C.config.ritmo || {}).reels_por_semana} reels por semana</b> con <b>${(C.config.produccion || {}).cuidados_por_semana} cuidado</b>. Revisalo en <b>⚙️ Ritmo, formatos y equipo</b> y ajustalo a lo que tu equipo pueda filmar.</div>` : ""}
-      ${pedido ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude tiene que armar el plan de ${esc(C.pedido.mes || "")}</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
-      <div class="card">
-        <div class="calbar"><button class="btn ghost" id="prevM">‹</button><h2>${meses[M - 1]} ${Y}</h2><button class="btn ghost" id="nextM">›</button>
-          <span class="sp" style="flex:1"></span><span class="small muted">${delMes.length} pieza${delMes.length === 1 ? "" : "s"} · ${delMes.filter(x => x.estado === "publicado").length} publicada${delMes.filter(x => x.estado === "publicado").length === 1 ? "" : "s"}</span></div>
-        <div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(x => `<div class="dow">${x}</div>`).join("")}${cells.join("")}</div>
-        <div class="legend">${(C.config.pilares || []).map(pp => `<span style="--c:${pp.color}">${esc(pp.nombre)}</span>`).join("")}</div>
-        <div class="small muted" style="margin-top:6px">💡 idea · 🎬 en producción · ✅ listo para publicar · 🗓️ programado · 📤 publicado</div>
-      </div>
-      <div class="grid2" style="margin-top:18px">
-        <div class="card"><h2>Balance del mes por pilar</h2>
-          <div class="mixbar">${mix.map(x => `<i style="width:${(x.cant / n * 100).toFixed(1)}%;background:${x.color}"></i>`).join("")}</div>
-          <table class="small" style="width:100%;margin-top:8px">${mix.map(x => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.color}"></span> ${esc(x.nombre)}</td><td>${x.cant}</td><td class="muted">${delMes.length ? Math.round(x.cant / n * 100) : 0} % (objetivo ${x.objetivo || 0} %)</td></tr>`).join("")}</table></div>
-        <div class="card"><h2>Sin fecha</h2>${sinFecha.length ? sinFecha.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"};margin-bottom:6px">${icon[x.estado] || "💡"} ${esc(x.titulo)}</div>`).join("") : `<p class="muted small">Nada. Desde <a href="#/sugerencias">Sugerencias</a> podés mandar ideas al calendario.</p>`}</div>
-      </div>`;
-    const mv = d => { const dt = new Date(Y, M - 1 + d, 1); S.calMes = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`; views.calendario(); };
-    $("#prevM").onclick = () => mv(-1); $("#nextM").onclick = () => mv(1);
-    document.querySelectorAll("[data-pz]").forEach(e => e.onclick = () => openPieza(C.piezas.find(x => x.id === e.dataset.pz)));
-    document.querySelectorAll("[data-add]").forEach(e => e.onclick = () => openPieza({ fecha: e.dataset.add, hora: (C.config.ritmo || {}).hora || "", formato: "reel", canales: (C.config.ritmo || {}).canales || ["instagram", "tiktok"], estado: "idea" }));
-    $("#ritmo").onclick = openRitmo;
-    $("#pedirPlan").onclick = () => {
-      const m = document.createElement("div"); m.className = "modal";
-      m.innerHTML = `<div class="box"><h2>🧠 Plan de ${meses[M - 1]} ${Y}</h2>
-        <p class="muted">Claude arma el mes según el ritmo y los pilares: qué video va cada día, con su gancho y producto, las fechas comerciales y qué filmar junto en un mismo día de rodaje.</p>
-        <textarea id="planTxt2" rows="3" placeholder="Opcional: ¿algo a tener en cuenta? Ej: lanzamos el sofá cama nuevo la segunda semana; el 15 cerramos por inventario."></textarea>
-        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="cx">Cancelar</button><button class="btn pri big" id="ok2">Pedir el plan</button></div></div>`;
-      document.body.appendChild(m);
-      $("#cx", m).onclick = () => m.remove();
-      $("#ok2", m).onclick = async () => { await api("/api/calendario/pedir", { method: "POST", body: { mes: ym, texto: $("#planTxt2", m).value } }); m.remove(); await views.calendario(); avisarClaude("Listo. Avisale a Claude para que arme el plan"); };
-    };
+    if (S.calVista === "mes") return calMes(C);
+    return calSemana(C);
   },
 
-  async referentes(rid) {
+  async referentes(rid, grupo = "rubro") {
     await loadInicio();
     if (rid) return renderReferente(rid);
     const R = await api("/api/referentes");
-    const tipoTxt = { competidor: "Competidor", rubro: "Referente del rubro", otro: "Otro rubro (formato)", experto: "Experto en redes (método)" };
+    const mkt = grupo === "experto";
+    const lista = R.referentes.filter(x => mkt ? x.tipo === "experto" : x.tipo !== "experto");
     const chip = e => ({ listo: '<span class="chip nadie">Analizado</span>', por_analizar: '<span class="chip claude">Esperando a Claude</span>' }[e] || '<span class="chip operador">Falta material</span>');
-    const listos = R.referentes.filter(x => x.estado === "listo").length;
-    $("#view").innerHTML = `<div class="top"><h1>Competencia y referentes</h1><span class="sp"></span><button class="btn pri big" id="nuevoRef">＋ Agregar cuenta</button></div>
-      <div class="notice" style="margin-bottom:18px">Cuentas que te parecen interesantes: competidores, mueblerías o marcas de deco de otros países, o cuentas de otro rubro con un formato que te guste.
-        Cargá sus mejores reels (videos o capturas) y una captura del perfil; Claude analiza <b>qué funciona y por qué</b> y te dice <b>qué se puede replicar en Sundesign</b> con tu equipo.</div>
-      ${R.estado.estado === "pendiente" ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene que armar el comparativo</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
-      ${R.referentes.length ? `<div class="prods">${R.referentes.map(x => { const img = x.material.find(f => /\.(jpe?g|png|webp)$/i.test(f.nombre));
-        return `<a class="card prod" href="#/referentes/${x.id}"><div class="ph" style="${img ? `background-image:url('${file(img.ruta)}')` : ""}">${img ? "" : (x.tipo === "experto" ? "🎓" : x.red === "tiktok" ? "🎵" : "📸")}</div>
-        <div class="bd"><h3>${esc(x.nombre)}</h3><div class="row small muted" style="gap:6px">${chip(x.estado)} ${esc(tipoTxt[x.tipo] || "")} · ${x.material.length} archivo${x.material.length === 1 ? "" : "s"}</div></div></a>`; }).join("")}</div>`
-        : `<div class="card empty"><b>Todavía no hay referentes</b>Tocá «Agregar cuenta» y cargá la primera.</div>`}
-      <div class="card" style="margin-top:18px"><h2>📊 Comparativo</h2>
-        <p class="small muted" style="margin-top:-4px">Cuando tengas 2 o más cuentas analizadas, Claude las compara entre sí y con Sundesign: qué hacen todas, qué hace cada una distinto y qué conviene adoptar primero.</p>
-        ${R.comparativo ? `<details ${R.estado.estado !== "pendiente" ? "open" : ""}><summary>Ver el último comparativo</summary><div class="md">${md(R.comparativo)}</div></details>` : ""}
-        <button class="btn pri" id="pedirComp" style="margin-top:10px" ${listos >= 2 ? "" : "disabled"}>📊 ${R.comparativo ? "Actualizar" : "Pedir"} el comparativo</button>
-        ${listos < 2 ? `<span class="small muted"> Hacen falta 2 cuentas analizadas (hay ${listos}).</span>` : ""}</div>`;
+    const listos = lista.filter(x => x.estado === "listo").length;
+    const hayPend = lista.some(x => x.estado === "por_analizar") || (!mkt && R.estado.estado === "pendiente");
+    $("#view").innerHTML = `<div class="top"><h1>${mkt ? "Marketing digital" : "Muebles y deco"}</h1><span class="sp"></span>
+        ${!mkt && listos >= 2 ? `<button class="btn ghost" id="pedirComp">📊 ${R.comparativo ? "Actualizar" : "Pedir"} comparativo</button>` : ""}
+        <button class="btn pri big" id="nuevoRef">＋ Agregar</button></div>
+      <p class="muted" style="margin:-10px 0 18px">${mkt ? "Los que enseñan a hacer marketing en redes. Claude saca de acá el <b>método</b>: cuánto publicar, cómo hacer ganchos, qué formatos usar."
+        : "Cuentas de muebles y deco que te gustan. Claude saca de acá <b>ideas de videos</b> para Sundesign."} Cargales videos, capturas o transcripciones.</p>
+      ${hayPend ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene algo para analizar</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
+      ${lista.length ? `<div class="prods">${lista.map(x => { const img = x.material.find(f => /\.(jpe?g|png|webp)$/i.test(f.nombre));
+        return `<a class="card prod" href="#/${mkt ? "marketing" : "referentes"}/${x.id}"><div class="ph" style="${img ? `background-image:url('${file(img.ruta)}')` : ""}">${img ? "" : (mkt ? "🎓" : x.red === "tiktok" ? "🎵" : "🛋️")}</div>
+        <div class="bd"><h3>${esc(x.nombre)}</h3><div class="row small muted" style="gap:6px">${chip(x.estado)} ${x.material.length} archivo${x.material.length === 1 ? "" : "s"}</div></div></a>`; }).join("")}</div>`
+        : `<div class="card empty"><b>Todavía no hay ninguno</b>Tocá «＋ Agregar».</div>`}
+      ${!mkt && R.comparativo ? `<details class="card" style="margin-top:18px"><summary><b>📊 Ver el comparativo</b></summary><div class="md">${md(R.comparativo)}</div></details>` : ""}`;
     $("#nuevoRef").onclick = async () => {
-      const nombre = prompt("Usuario de la cuenta (ej: @mueblesdelsur)");
+      const nombre = prompt(mkt ? "Nombre o usuario (ej: Álvaro Voltra o @voltra)" : "Usuario de la cuenta (ej: @mueblesdelsur)");
       if (!nombre) return;
-      const r = await api("/api/referente", { method: "POST", body: { nombre } });
-      location.hash = "#/referentes/" + r.id;
+      const r = await api("/api/referente", { method: "POST", body: { nombre, tipo: mkt ? "experto" : "rubro" } });
+      location.hash = `#/${mkt ? "marketing" : "referentes"}/` + r.id;
     };
-    $("#pedirComp").onclick = async () => { await api("/api/referentes/comparativo", { method: "POST", body: {} }); await views.referentes(); avisarClaude("Listo. Avisale a Claude para que compare los referentes"); };
+    if ($("#pedirComp")) $("#pedirComp").onclick = async () => { await api("/api/referentes/comparativo", { method: "POST", body: {} }); await views.referentes(null, grupo); avisarClaude("Listo. Avisale a Claude para que compare los referentes"); };
   },
 
   async tendencias() {
@@ -670,15 +642,30 @@ const views = {
     const vencida = T.dias == null || T.dias >= cfg.frecuencia_dias;
     const cambios = V.cambios || [], ideas = V.ideas || [];
     $("#view").innerHTML = `<div class="top"><h1>Tendencias</h1><span class="sp"></span>
-        <button class="btn pri big" id="tPedir" ${pend ? "disabled" : ""}>📡 Investigar ahora</button></div>
-      <div class="notice" style="margin-bottom:18px">Las redes cambian todo el tiempo. Cada <b>${cfg.frecuencia_dias} días</b> Claude busca en internet qué cambió en Instagram y TikTok
-        (formatos, edición, audio, algoritmo, frecuencia de publicación), revisa a tu <a href="#/referentes">competencia</a> y lo que vos le mandes abajo.
-        Con eso actualiza las ideas y te <b>propone cambios</b> en estilos, calendario y guiones: vos aprobás cuáles se aplican. Así la app no queda vieja.</div>
+        <button class="btn pri" id="tPedir" ${pend ? "disabled" : ""}>📡 Investigar ahora</button></div>
+      <p class="muted" style="margin:-10px 0 18px">Esto es para Claude: cada ${cfg.frecuencia_dias} días investiga qué cambió en las redes y lo usa para darte mejores ideas. No hace falta que lo leas.</p>
       ${pend ? `<div class="claudebar"><div class="ic">📡</div><div><b>Claude tiene que investigar las tendencias${T.estado.motivo === "automatico" ? " (le tocaba)" : ""}</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
-      ${!pend && V.fecha ? `<div class="${vencida ? "notice red" : "notice"}" style="margin-bottom:18px;background:${vencida ? "" : "var(--green-soft)"}">
-        Última investigación: <b>${esc(fechaTxt)}</b> (hace ${T.dias} día${T.dias === 1 ? "" : "s"}).${vencida ? " <b>Está vencida:</b> tocá «Investigar ahora»." : ""}</div>` : ""}
-      ${!V.fecha && !pend ? `<div class="card empty"><b>Todavía no hay una investigación</b>Tocá «Investigar ahora» y avisale a Claude.</div>` : ""}
-      <div class="grid2"><div class="stack">
+      ${!pend && V.fecha ? `<div class="notice" style="margin-bottom:18px;${vencida ? "" : "background:var(--green-soft)"}">Última investigación: <b>${esc(fechaTxt)}</b>.${vencida ? " Está vencida: tocá «Investigar ahora»." : " Está al día ✓"}</div>` : ""}
+      <div class="stack" style="max-width:820px">
+        ${cambios.length ? `<div class="card"><h2>⚙️ Cambios que propone Claude</h2>
+          <p class="small muted" style="margin-top:-4px">Aprobá lo que te convenza. Claude lo aplica la próxima vez que le avises.</p>
+          ${cambios.map(c => { const st = c.estado || "propuesto"; return `<div class="idea" style="margin-bottom:10px">
+            <div class="row" style="gap:6px"><span class="badge g">${esc(areaTxt[c.area] || c.area || "")}</span>
+              ${st === "aplicado" ? '<span class="chip nadie">Aplicado ✓</span>' : st === "aprobado" ? '<span class="chip claude">Aprobado: Claude lo aplica</span>' : st === "rechazado" ? '<span class="chip operador">Descartado</span>' : ""}</div>
+            <h3>${esc(c.cambio)}</h3>${c.por_que ? `<div class="small muted">${esc(c.por_que)}</div>` : ""}
+            ${st === "propuesto" ? `<div class="row"><button class="btn pri" data-cambio="${esc(c.id)}" data-est="aprobado">✓ Aprobar</button><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="rechazado">No, gracias</button></div>`
+              : st === "rechazado" || st === "aprobado" ? `<div><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="propuesto" style="padding:4px 10px">Deshacer</button></div>` : ""}</div>`; }).join("")}
+          ${cambios.some(c => c.estado === "aprobado") ? `<button class="btn pri" onclick="avisarClaude()">📨 Avisar a Claude para que los aplique</button>` : ""}</div>` : ""}
+        <div class="card"><h2>👀 Lo que viste vos</h2>
+          <p class="small muted" style="margin-top:-4px">¿Viste algo que se repite en tu feed? Un tipo de video, un efecto, un audio, algo que hacen otras mueblerías. Contalo y, si podés, subí una captura o el video. Claude lo tiene en cuenta en la próxima investigación.</p>
+          <textarea id="obsTxt" rows="3" placeholder="Ej: muchas mueblerías están haciendo videos con la cámara fija y el sofá armándose solo en cámara rápida."></textarea>
+          <div class="drop" id="dropObs" style="margin-top:8px"><b>Capturas o videos (opcional)</b>arrastrá acá o hacé clic</div>
+          <ul class="files" id="obsUpl"></ul>
+          <ul class="files" id="obsPend"></ul>
+          <button class="btn pri" id="obsOk" style="margin-top:8px">Guardar observación</button>
+          ${T.observaciones.length ? `<ul class="files" style="margin-top:12px">${T.observaciones.map(o => `<li><span class="n">${o.procesada ? "✓" : "🕑"} ${esc(o.texto)} <span class="muted small">${esc(o.fecha)}${(o.archivos || []).length ? ` · ${o.archivos.length} archivo(s)` : ""}</span></span>
+            ${o.procesada ? "" : `<button title="Borrar" data-obsdel="${esc(o.id)}">🗑</button>`}</li>`).join("")}</ul>` : ""}</div>
+        <details class="card"><summary><b>Ver el informe completo</b></summary><div class="stack" style="margin-top:14px">
         ${V.resumen ? `<div class="card"><h2>En pocas palabras</h2><div class="md">${md(V.resumen)}</div></div>` : ""}
         ${(V.tendencias || []).length ? `<div class="card"><h2>Qué está pasando</h2>${V.tendencias.map(x => { const e = estTxt[x.estado] || ["•", x.estado || ""];
           return `<div class="idea" style="margin-bottom:10px">
@@ -688,39 +675,20 @@ const views = {
             ${x.como_aplicar ? `<div class="small"><b>En Sundesign:</b> ${esc(x.como_aplicar)}</div>` : ""}
             ${x.evidencia ? `<div class="small muted">Por qué lo creemos: ${esc(x.evidencia)}</div>` : ""}
             ${(x.fuentes || []).length ? `<div class="small">${x.fuentes.map(f => `<a href="${esc(f.url || f)}" target="_blank">${esc(f.titulo || "Fuente")} ↗</a>`).join(" · ")}</div>` : ""}</div>`; }).join("")}</div>` : ""}
-        ${(V.competencia || []).length ? `<div class="card"><h2>🔍 Novedades de la competencia</h2>${V.competencia.map(c => `<div style="margin-bottom:10px"><b>${esc(c.cuenta)}</b><div class="small">${esc(c.novedades || "")}</div></div>`).join("")}
-          <a class="btn ghost" href="#/referentes">Ver competencia →</a></div>` : ""}
-      </div><div class="stack">
-        ${cambios.length ? `<div class="card"><h2>⚙️ Cambios propuestos para la app</h2>
-          <p class="small muted" style="margin-top:-4px">Aprobá lo que te convenza. Claude lo aplica la próxima vez que le avises.</p>
-          ${cambios.map(c => { const st = c.estado || "propuesto"; return `<div class="idea" style="margin-bottom:10px">
-            <div class="row" style="gap:6px"><span class="badge g">${esc(areaTxt[c.area] || c.area || "")}</span>
-              ${st === "aplicado" ? '<span class="chip nadie">Aplicado ✓</span>' : st === "aprobado" ? '<span class="chip claude">Aprobado: Claude lo aplica</span>' : st === "rechazado" ? '<span class="chip operador">Descartado</span>' : ""}</div>
-            <h3>${esc(c.cambio)}</h3>${c.por_que ? `<div class="small muted">${esc(c.por_que)}</div>` : ""}
-            ${st === "propuesto" ? `<div class="row"><button class="btn pri" data-cambio="${esc(c.id)}" data-est="aprobado">✓ Aprobar</button><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="rechazado">No, gracias</button></div>`
-              : st === "rechazado" || st === "aprobado" ? `<div><button class="btn ghost" data-cambio="${esc(c.id)}" data-est="propuesto" style="padding:4px 10px">Deshacer</button></div>` : ""}</div>`; }).join("")}
-          ${cambios.some(c => c.estado === "aprobado") ? `<button class="btn pri" onclick="avisarClaude()">📨 Avisar a Claude para que los aplique</button>` : ""}</div>` : ""}
+        ${(V.competencia || []).length ? `<div class="card"><h2>🛋️ Novedades de referentes</h2>${V.competencia.map(c => `<div style="margin-bottom:10px"><b>${esc(c.cuenta)}</b><div class="small">${esc(c.novedades || "")}</div></div>`).join("")}</div>` : ""}
         ${ideas.length ? `<div class="card"><h2>💡 Ideas con lo que está funcionando</h2>${ideas.map((x, i) => `<div class="idea" style="margin-bottom:10px">
             <div class="row" style="gap:6px">${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.producto ? `<span class="badge g">📦 ${esc(x.producto)}</span>` : ""}</div>
             <h3>${esc(x.titulo)}</h3><div class="v small"><b>Gancho:</b> ${esc(x.gancho || "")}</div>${x.por_que ? `<div class="small muted">${esc(x.por_que)}</div>` : ""}
-            ${x.en_sugerencias ? '<span class="small muted">✓ En Sugerencias</span>' : `<button class="btn" data-tidea="${i}">🧠 Pasar a Sugerencias</button>`}</div>`).join("")}
-          ${ideas.some(x => !x.en_sugerencias) ? `<button class="btn pri" id="tTodas">🧠 Pasar todas a Sugerencias</button>` : ""}</div>` : ""}
-        <div class="card"><h2>👀 Lo que viste vos</h2>
-          <p class="small muted" style="margin-top:-4px">¿Viste algo que se repite en tu feed? Un tipo de video, un efecto, un audio, algo que hace la competencia. Contalo y, si podés, subí una captura o el video. Claude lo tiene en cuenta en la próxima investigación.</p>
-          <textarea id="obsTxt" rows="3" placeholder="Ej: muchas mueblerías están haciendo videos con la cámara fija y el sofá armándose solo en cámara rápida."></textarea>
-          <div class="drop" id="dropObs" style="margin-top:8px"><b>Capturas o videos (opcional)</b>arrastrá acá o hacé clic</div>
-          <ul class="files" id="obsUpl"></ul>
-          <ul class="files" id="obsPend"></ul>
-          <button class="btn pri" id="obsOk" style="margin-top:8px">Guardar observación</button>
-          ${T.observaciones.length ? `<ul class="files" style="margin-top:12px">${T.observaciones.map(o => `<li><span class="n">${o.procesada ? "✓" : "🕑"} ${esc(o.texto)} <span class="muted small">${esc(o.fecha)}${(o.archivos || []).length ? ` · ${o.archivos.length} archivo(s)` : ""}</span></span>
-            ${o.procesada ? "" : `<button title="Borrar" data-obsdel="${esc(o.id)}">🗑</button>`}</li>`).join("")}</ul>` : ""}</div>
+            ${x.en_sugerencias ? '<span class="small muted">✓ En Ideas</span>' : `<button class="btn" data-tidea="${i}">🧠 Pasar a Ideas</button>`}</div>`).join("")}
+          ${ideas.some(x => !x.en_sugerencias) ? `<button class="btn pri" id="tTodas">🧠 Pasar todas a Ideas</button>` : ""}</div>` : ""}
         <div class="card" id="tCfg"><h2>⚙️ Cada cuánto investigar</h2>
           <div class="cols2"><div class="field"><label class="f">Frecuencia</label><select data-tk="frecuencia_dias">${[[15, "Cada 15 días"], [30, "Una vez por mes"], [60, "Cada 2 meses"]].map(([v, l]) => `<option value="${v}" ${+cfg.frecuencia_dias === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
             <div class="field"><label class="f">Automático</label><label class="row small" style="gap:6px"><input type="checkbox" data-tk="automatico" ${cfg.automatico ? "checked" : ""} style="width:auto"> Ponerlo en la lista de Claude solo cuando venza</label></div></div>
           <div class="field"><label class="f">¿En qué querés que se fije especialmente? (opcional)</label><input type="text" data-tk="foco" value="${esc(cfg.foco || "")}" placeholder="Ej: videos de sofá camas, cómo muestran precios, TikTok Shop"></div>
           <div class="hint" id="tSaved">Los cambios se guardan solos.</div></div>
         ${T.informes.length ? `<div class="card"><h2>📚 Investigaciones anteriores</h2>${T.informes.map(f => `<details data-inf="${esc(f)}"><summary>${esc(f)}</summary><div class="md small">Cargando…</div></details>`).join("")}</div>` : ""}
-      </div></div>`;
+        </div></details>
+      </div>`;
     $("#tPedir").onclick = async () => {
       const txt = prompt("¿Algo en especial que quieras que investigue? (podés dejarlo vacío)", cfg.foco || "");
       if (txt === null) return;
@@ -736,47 +704,56 @@ const views = {
     $("#obsOk").onclick = async () => { try { await api("/api/tendencias/observacion", { method: "POST", body: { texto: $("#obsTxt").value, archivos: subidos } }); toast("Guardado. Claude lo ve en la próxima investigación"); views.tendencias(); } catch (e) { toast(e.message, true); } };
     document.querySelectorAll("[data-obsdel]").forEach(b => b.onclick = async () => { await api("/api/tendencias/observacion/borrar", { method: "POST", body: { id: b.dataset.obsdel } }); views.tendencias(); });
     document.querySelectorAll("[data-cambio]").forEach(b => b.onclick = async () => { await api("/api/tendencias/cambio", { method: "POST", body: { id: b.dataset.cambio, estado: b.dataset.est } }); views.tendencias(); });
-    document.querySelectorAll("[data-tidea]").forEach(b => b.onclick = async () => { await api("/api/tendencias/a-sugerencias", { method: "POST", body: { ideas: [+b.dataset.tidea] } }); toast("Agregada a Sugerencias"); views.tendencias(); });
-    if ($("#tTodas")) $("#tTodas").onclick = async () => { const r = await api("/api/tendencias/a-sugerencias", { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Sugerencias`); views.tendencias(); };
+    document.querySelectorAll("[data-tidea]").forEach(b => b.onclick = async () => { await api("/api/tendencias/a-sugerencias", { method: "POST", body: { ideas: [+b.dataset.tidea] } }); toast("Agregada a Ideas"); views.tendencias(); });
+    if ($("#tTodas")) $("#tTodas").onclick = async () => { const r = await api("/api/tendencias/a-sugerencias", { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Ideas`); views.tendencias(); };
     document.querySelectorAll("[data-inf]").forEach(d => d.addEventListener("toggle", async () => { if (!d.open || d.dataset.ok) return; const r = await api("/api/tendencias/informe/" + d.dataset.inf); d.querySelector(".md").innerHTML = md(r.texto); d.dataset.ok = 1; }));
   },
 
   async sugerencias() {
     const d = await loadInicio(), sg = d.sugerencias;
-    const items = sg.items.map((x, i) => ({ ...x, i })).filter(x => !x.descartada);
-    $("#view").innerHTML = `<div class="top"><h1>Sugerencias de Claude</h1></div>
-      <div class="card" style="margin-bottom:18px"><h2>🧠 ¿Qué conviene publicar ahora?</h2>
-        <p class="small muted" style="margin-top:-4px">Claude mira el catálogo (productos nuevos, productos sin videos), los videos ya hechos y las fechas comerciales que vienen, y te propone qué reels hacer y por qué.</p>
-        <textarea id="sugTxt" rows="2" placeholder="Opcional: ¿en qué querés que se enfoque? Ej: el sofá cama nuevo; se viene el Hot Sale; queremos más consultas por mesas.">${esc(sg.estado === "pendiente" ? sg.pedido : "")}</textarea>
-        <div class="row" style="margin-top:10px"><button class="btn pri big" id="pedirSug">🧠 Pedir sugerencias</button>
-        ${sg.actualizado ? `<span class="small muted">Últimas: ${esc(sg.actualizado)}</span>` : ""}</div></div>
-      ${sg.estado === "pendiente" ? `<div class="card" style="margin-bottom:18px"><h2>⏳ Esperando a Claude</h2><p>Si todavía no le avisaste:</p><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
-      ${items.length ? `<div class="ideas">${items.map(x => `<div class="idea ${x.prioridad === "alta" ? "rec" : ""}">
-        <div class="row" style="gap:6px">${x.prioridad ? `<span class="badge ${x.prioridad === "alta" ? "" : "g"}">Prioridad ${esc(x.prioridad)}</span>` : ""}${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.formula ? `<span class="badge g">📐 ${esc(x.formula)}</span>` : ""}${x.duracion ? `<span class="badge g">${esc(x.duracion)} s</span>` : ""}${x.produccion === "rapida" ? '<span class="badge">⚡ Rápido</span>' : x.produccion === "cuidada" ? '<span class="badge g">🎬 Cuidado</span>' : ""}</div>
-        <h3>${esc(x.titulo)}</h3>
-        ${x.producto ? `<div class="small"><b>📦 ${esc(x.producto)}</b></div>` : ""}${x.origen ? `<div class="small muted">🔍 ${esc(x.origen)}</div>` : ""}
-        <div><div class="k">Por qué ahora</div><div class="v">${esc(x.por_que_ahora || "")}</div></div>
-        <div><div class="k">El gancho</div><div class="v">${esc(x.gancho || "")}</div></div>
-        ${x.como_filmar ? `<div><div class="k">Cómo filmarlo</div><div class="v">${esc(x.como_filmar)}</div></div>` : ""}
-        ${x.objetivo ? `<div class="small muted">Objetivo: ${esc(x.objetivo)}</div>` : ""}
-        ${x.usada ? `<a class="btn" href="#/trabajo/${esc(x.usada)}">Ver el video ›</a>` :
-          `<div class="row"><button class="btn pri" data-usar="${x.i}">🎬 Crear este video</button>${x.en_calendario ? '<span class="small muted">📅 En el calendario</span>' : `<button class="btn" data-cal="${x.i}">📅 Al calendario</button>`}<button class="btn ghost" data-desc="${x.i}">Descartar</button></div>`}
-        </div>`).join("")}</div>` : (sg.estado !== "pendiente" ? `<div class="card empty"><b>Todavía no hay sugerencias</b>Tocá «Pedir sugerencias». Conviene hacerlo una vez por semana.</div>` : "")}`;
-    $("#pedirSug").onclick = async () => {
-      await api("/api/sugerencias/pedir", { method: "POST", body: { texto: $("#sugTxt").value } });
-      await views.sugerencias(); avisarClaude("Listo. Avisale a Claude para que proponga");
-    };
+    const all = sg.items.map((x, i) => ({ ...x, i }));
+    const rank = x => (x.prioridad === "alta" ? 0 : x.prioridad === "media" ? 1 : 2) + (x.produccion === "rapida" ? 0 : .5);
+    const activas = all.filter(x => !x.descartada && !x.usada).sort((p, q) => rank(p) - rank(q));
+    const usadas = all.filter(x => x.usada && !x.descartada);
+    const top = activas[0], resto = activas.slice(1);
+    const pend = sg.estado === "pendiente";
+    const btnHacer = x => `<button class="btn pri ${x === top ? "big" : ""}" data-usar="${x.i}">${x.produccion === "rapida" ? "⚡ Hacerlo" : "🎬 Empezar"}</button>`;
+    $("#view").innerHTML = `<div class="top"><h1>Ideas</h1><span class="sp"></span>
+        ${activas.length ? `<button class="btn ghost" id="pedirSug" ${pend ? "disabled" : ""}>🧠 Pedir ideas nuevas</button>` : ""}</div>
+      ${pend ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude está pensando ideas nuevas</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
+      ${top ? `<div class="card hoy">
+          <div class="k">Hacé esta hoy</div>
+          <h2 style="font-size:26px;margin:4px 0 10px">${top.produccion === "rapida" ? "⚡ " : ""}${esc(top.titulo)}</h2>
+          ${top.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(top.gancho)}</div>` : ""}
+          ${top.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(top.como_filmar)}</div>` : ""}
+          ${top.producto ? `<div class="small" style="margin-top:8px">📦 ${esc(top.producto)}</div>` : ""}
+          <div class="row" style="margin-top:16px">${btnHacer(top)}
+            ${top.en_calendario ? '<span class="small muted">📅 Ya está en el calendario</span>' : `<button class="btn" data-cal="${top.i}">📅 Otro día</button>`}
+            <button class="btn ghost" data-desc="${top.i}">No me gusta, otra</button></div>
+          ${top.por_que_ahora || top.origen ? `<details style="margin-top:12px"><summary class="small muted">¿Por qué esta?</summary><div class="small" style="margin-top:6px">${esc(top.por_que_ahora || "")}${top.origen ? `<div class="muted">Sale de: ${esc(top.origen)}</div>` : ""}</div></details>` : ""}
+        </div>` : (!pend ? `<div class="card empty"><b>No hay ideas pendientes</b>Pedile a Claude ideas nuevas: te da pocas y concretas, listas para filmar.<br><br>
+          <textarea id="sugTxt" rows="2" placeholder="Opcional: ¿en qué se enfoca? Ej: el sofá cama nuevo; se viene el Hot Sale"></textarea><br><br>
+          <button class="btn pri big" id="pedirSug">🧠 Pedir ideas</button></div>` : "")}
+      ${resto.length ? `<h2 style="margin-top:24px">Después</h2><div class="lista">${resto.map(x => `<div class="li">
+          <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo)}${x.producto ? ` <span class="muted small">· ${esc(x.producto)}</span>` : ""}</div>
+          ${btnHacer(x)}${x.en_calendario ? '<span class="small muted" title="En el calendario">📅</span>' : `<button class="btn ghost" data-cal="${x.i}" title="Al calendario">📅</button>`}<button class="btn ghost" data-desc="${x.i}" title="Descartar">✕</button></div>`).join("")}</div>` : ""}
+      ${usadas.length ? `<details style="margin-top:20px"><summary class="small muted">Ya usadas (${usadas.length})</summary><div class="lista" style="margin-top:8px">${usadas.map(x => `<div class="li"><div class="t muted">${esc(x.titulo)}</div><a class="btn ghost" href="#/trabajo/${esc(x.usada)}">Ver ›</a></div>`).join("")}</div></details>` : ""}`;
+    $("#pedirSug") && ($("#pedirSug").onclick = async () => {
+      let texto = $("#sugTxt") ? $("#sugTxt").value : prompt("¿En qué querés que se enfoque? (podés dejarlo vacío)", "");
+      if (texto === null) return;
+      await api("/api/sugerencias/pedir", { method: "POST", body: { texto } });
+      await views.sugerencias(); avisarClaude("Listo. Avisale a Claude para que proponga ideas");
+    });
     document.querySelectorAll("[data-usar]").forEach(b => b.onclick = async () => {
       const r = await api("/api/sugerencias/usar", { method: "POST", body: { i: +b.dataset.usar } });
       const rap = (sg.items[+b.dataset.usar] || {}).produccion === "rapida";
       location.hash = "#/trabajo/" + r.id;
-      if (rap) toast("⚡ Video rápido creado: filmalo, cargalo y envialo"); else setTimeout(() => avisarClaude("¡Video creado! Avisale a Claude para que escriba el guion"), 700);
+      if (rap) toast("⚡ Filmalo, cargalo y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700);
     });
     document.querySelectorAll("[data-cal]").forEach(b => b.onclick = async () => {
-      const f = prompt("¿Para qué fecha? (AAAA-MM-DD). Dejalo vacío para agregarla sin fecha.", "");
+      const f = await pedirFecha("¿Qué día la publicamos?");
       if (f === null) return;
-      if (f && !/^\d{4}-\d{2}-\d{2}$/.test(f.trim())) { toast("La fecha va como AAAA-MM-DD", true); return; }
-      await api("/api/calendario/desde-sugerencia", { method: "POST", body: { i: +b.dataset.cal, fecha: f.trim() } });
+      await api("/api/calendario/desde-sugerencia", { method: "POST", body: { i: +b.dataset.cal, fecha: f } });
       toast("Agregada al calendario"); views.sugerencias();
     });
     document.querySelectorAll("[data-desc]").forEach(b => b.onclick = async () => {
@@ -800,9 +777,9 @@ const views = {
     const d = await loadInicio();
     $("#view").innerHTML = `<div class="top"><h1>Cómo funciona</h1></div>
       <div class="grid2"><div class="card"><ol class="help">
-        <li><b>Cargá el video</b>: «Nuevo video» → arrastrá los crudos, pegá el guion y completá el pedido.</li>
-        <li><b>Enviá a Claude</b> con el botón amarillo y seguí los 3 pasos que aparecen: el mensaje ya queda copiado, solo hay que pegarlo en Claude (<kbd>Ctrl</kbd> + <kbd>V</kbd> y <kbd>Enter</kbd>).</li>
-        <li><b>Aprobá el storyboard</b>: Claude te muestra un cuadro por momento del video. Aprobalo o pedí cambios.</li>
+        <li><b>Mirá «📅 Esta semana»</b>: qué toca publicar cada día. Tocá una publicación para ver el gancho y cómo filmarla.</li>
+        <li><b>Filmá y cargalo</b>: «⚡ Ya lo filmé» (o «🎬 Producción» → «＋ Nuevo») → arrastrá lo que filmaste y enviáselo a Claude con el botón amarillo. El mensaje ya queda copiado: pegalo en Claude (<kbd>Ctrl</kbd> + <kbd>V</kbd> y <kbd>Enter</kbd>).</li>
+        <li><b>Si no sabés qué hacer</b>: «💡 Ideas» te muestra una sola idea para hacer hoy.</li>
         <li><b>Revisá el video</b>: miralo en la app (y una vez en el celular). Si algo no va, pausá en ese momento, tocá «Marcar este segundo» y escribí la corrección. Cada corrección es una versión nueva.</li>
         <li><b>Publicá</b>: descargá el video, copiá el texto de la publicación y subilo a Instagram o TikTok. Después marcalo como publicado.</li>
       </ol>
@@ -840,7 +817,158 @@ const views = {
   },
 };
 
+function ymd(dt) { return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
+function lunesDe(dt) { const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
+function calSemana(C) {
+  const hoy = new Date(), today = ymd(hoy);
+  const lun = S.calSemana ? new Date(S.calSemana + "T12:00") : lunesDe(hoy);
+  const dias = [...Array(7)].map((_, k) => { const d = new Date(lun); d.setDate(lun.getDate() + k); return d; });
+  const fechas = dias.map(ymd), esEsta = fechas.includes(today);
+  const pil = Object.fromEntries((C.config.pilares || []).map(x => [x.id, x]));
+  const stTxt = { idea: "💡 Idea", en_produccion: "🎬 En producción", listo: "✅ Listo para publicar", programado: "🗓️ Programado", publicado: "📤 Publicado" };
+  const nom = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+  const FF = Object.fromEntries((C.config.formatos_fijos || []).map(x => [x.dia, x.formato]));
+  const ritmoDias = (C.config.ritmo || {}).dias || [];
+  const delaSemana = C.piezas.filter(x => fechas.includes(x.fecha));
+  const pub = delaSemana.filter(x => x.estado === "publicado").length;
+  const mesTxt = d => d.toLocaleDateString("es-AR", { day: "numeric", month: "long" });
+  const pedido = C.pedido.estado === "pendiente";
+  $("#view").innerHTML = `
+    <div class="top"><h1>${esEsta ? "Esta semana" : "Semana del " + esc(mesTxt(dias[0]))}</h1>
+      <span class="muted">${esc(mesTxt(dias[0]))} al ${esc(mesTxt(dias[6]))}</span><span class="sp"></span>
+      <button class="btn ghost" id="wPrev" title="Semana anterior">‹</button>${esEsta ? "" : `<button class="btn ghost" id="wHoy">Hoy</button>`}<button class="btn ghost" id="wNext" title="Semana siguiente">›</button>
+      <button class="btn" id="verMes">📅 Ver el mes</button></div>
+    ${pedido ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude tiene que armar el plan</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : coworkBanner()}
+    ${delaSemana.length ? `<div class="wsum">${delaSemana.length} publicacion${delaSemana.length === 1 ? "" : "es"} esta semana · <b>${pub} hecha${pub === 1 ? "" : "s"}</b></div>`
+      : `<div class="card empty" style="margin-bottom:16px"><b>No hay nada planeado para esta semana</b>Pedile a Claude el plan y te llena el calendario.<br><br><button class="btn pri big" id="wPlan">🧠 Pedir el plan</button></div>`}
+    <div class="week">${dias.map((d, k) => { const f = fechas[k], dn = DIAS[k];
+      const pzs = C.piezas.filter(x => x.fecha === f), moms = (C.momentos || []).filter(m => m.fecha === f);
+      const toca = !pzs.length && ritmoDias.includes(dn) ? `<div class="toca">Toca ${esc(FF[dn] || "reel")}</div>` : "";
+      return `<div class="wday ${f === today ? "today" : ""} ${f < today ? "past" : ""}">
+        <div class="wd"><b>${nom[k]}</b> <span>${d.getDate()}</span>${f === today ? '<em>HOY</em>' : ""}</div>
+        ${moms.map(m => `<div class="mom" title="${esc(m.nota || "")}">${esc(m.nombre)}</div>`).join("")}
+        ${pzs.map(x => `<div class="wpz ${x.estado === "publicado" ? "done" : ""}" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">
+          <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo || "(sin título)")}</div>
+          <div class="s">${esc(stTxt[x.estado] || "💡 Idea")}${x.hora ? " · " + esc(x.hora) : ""}</div></div>`).join("")}
+        ${toca}<button class="wadd" data-add="${f}">＋</button></div>`; }).join("")}</div>
+    <p class="small muted" style="margin-top:12px">Tocá una publicación para ver el gancho, cómo filmarla y pasarla a producción. ⚡ = rápida (celu, 15 minutos).</p>`;
+  const mover = n => { const d = new Date(lun); d.setDate(d.getDate() + n); S.calSemana = ymd(d); views.calendario(); };
+  $("#wPrev").onclick = () => mover(-7); $("#wNext").onclick = () => mover(7);
+  if ($("#wHoy")) $("#wHoy").onclick = () => { S.calSemana = null; views.calendario(); };
+  $("#verMes").onclick = () => { S.calVista = "mes"; S.calMes = fechas[3].slice(0, 7); views.calendario(); };
+  if ($("#wPlan")) $("#wPlan").onclick = () => { S.calVista = "mes"; S.calMes = fechas[3].slice(0, 7); views.calendario().then(() => $("#pedirPlan").click()); };
+  document.querySelectorAll("[data-pz]").forEach(e => e.onclick = () => openPieza(C.piezas.find(x => x.id === e.dataset.pz)));
+  document.querySelectorAll("[data-add]").forEach(e => e.onclick = () => openPieza({ fecha: e.dataset.add, hora: (C.config.ritmo || {}).hora || "", formato: "reel", canales: (C.config.ritmo || {}).canales || ["instagram", "tiktok"], estado: "idea", produccion: "rapida" }));
+}
+async function calMes(C) {
+    const ym = S.calMes || new Date().toISOString().slice(0, 7);
+    S.calMes = ym;
+    const [Y, M] = ym.split("-").map(Number);
+    const first = new Date(Y, M - 1, 1), days = new Date(Y, M, 0).getDate();
+    const offset = (first.getDay() + 6) % 7; // lunes primero
+    const meses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+    const pil = Object.fromEntries((C.config.pilares || []).map(x => [x.id, x]));
+    const icon = { idea: "💡", en_produccion: "🎬", listo: "✅", programado: "🗓️", publicado: "📤" };
+    const stTxt = { idea: "Idea", en_produccion: "En producción", listo: "Listo para publicar", programado: "Programado", publicado: "Publicado" };
+    const today = ymd(new Date());
+    const delMes = C.piezas.filter(x => (x.fecha || "").startsWith(ym));
+    const sinFecha = C.piezas.filter(x => !x.fecha);
+    const cells = [];
+    for (let k = 0; k < offset; k++) cells.push(`<div class="day out"></div>`);
+    const H = { ...DEF_CAL.historias, ...(C.config.historias || {}) }, CR = { ...DEF_CAL.carrusel, ...(C.config.carrusel || {}) };
+    const FF = Object.fromEntries((C.config.formatos_fijos || []).map(x => [x.dia, x.formato]));
+    const dname = dt => DIAS[(dt.getDay() + 6) % 7];
+    for (let d = 1; d <= days; d++) {
+      const f = `${ym}-${String(d).padStart(2, "0")}`, dn = dname(new Date(Y, M - 1, d));
+      const hint = [ (C.config.ritmo || {}).dias && C.config.ritmo.dias.includes(dn) ? `🎬 ${esc(FF[dn] || "reel")}` : "",
+        CR.activo && CR.dia === dn ? "🖼️ carrusel" : "", H.activo ? (H.descanso === dn ? "😴 sin historias" : "📱 historias") : "" ].filter(Boolean).join(" · ");
+      const moms = (C.momentos || []).filter(m => m.fecha === f);
+      const pzs = C.piezas.filter(x => x.fecha === f);
+      cells.push(`<div class="day ${f === today ? "today" : ""}"><div class="dn">${d}<button class="add" data-add="${f}" title="Agregar">＋</button></div>
+        <div class="st small" style="font-size:10.5px;color:var(--ink-3);line-height:1.3">${hint}</div>
+        ${moms.map(m => `<div class="mom" title="${esc(m.nota || "")}">${esc(m.nombre)}</div>`).join("")}
+        ${pzs.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">${icon[x.estado] || "💡"} ${x.produccion === "rapida" ? "⚡" : x.produccion === "cuidada" ? "🎬" : ""}${esc(x.titulo || "(sin título)")}<div class="st">${esc(x.hora || "")} ${esc(x.formato === "reel" || !x.formato ? (x.formato_video || "reel") : x.formato)}</div></div>`).join("")}
+      </div>`);
+    }
+    const n = delMes.length || 1;
+    const mix = (C.config.pilares || []).map(pp => ({ ...pp, cant: delMes.filter(x => x.pilar === pp.id).length }));
+    const pedido = C.pedido.estado === "pendiente";
+    $("#view").innerHTML = `
+      <div class="top"><h1>Calendario del mes</h1><span class="sp"></span>
+        <button class="btn" id="verSemana">← Volver a la semana</button>
+        <button class="btn ghost" id="ritmo">⚙️ Ritmo y equipo</button>
+        <button class="btn pri big" id="pedirPlan">🧠 Pedir el plan del mes</button></div>
+      ${C.config.propuesta_inicial ? `<div class="notice" style="margin-bottom:14px">Los <b>pilares</b> (los temas fijos de la cuenta) y el <b>ritmo</b> (cuántos videos por semana y qué días) son una propuesta inicial. Revisalos en <b>⚙️ Ritmo, formatos y equipo</b> y completá <b>quién mira</b> los videos y <b>qué equipo tenés</b> antes de pedir el primer plan.</div>` : ""}
+      ${C.config.aviso_volumen ? `<div class="notice" style="margin-bottom:14px">⚡ <b>Pasamos a modo volumen:</b> más videos simples y rápidos (⚡) y pocos cuidados (🎬). El ritmo quedó en <b>${(C.config.ritmo || {}).reels_por_semana} reels por semana</b> con <b>${(C.config.produccion || {}).cuidados_por_semana} cuidado</b>. Revisalo en <b>⚙️ Ritmo, formatos y equipo</b> y ajustalo a lo que tu equipo pueda filmar.</div>` : ""}
+      ${pedido ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude tiene que armar el plan de ${esc(C.pedido.mes || "")}</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
+      <div class="card">
+        <div class="calbar"><button class="btn ghost" id="prevM">‹</button><h2>${meses[M - 1]} ${Y}</h2><button class="btn ghost" id="nextM">›</button>
+          <span class="sp" style="flex:1"></span><span class="small muted">${delMes.length} pieza${delMes.length === 1 ? "" : "s"} · ${delMes.filter(x => x.estado === "publicado").length} publicada${delMes.filter(x => x.estado === "publicado").length === 1 ? "" : "s"}</span></div>
+        <div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map(x => `<div class="dow">${x}</div>`).join("")}${cells.join("")}</div>
+        <div class="legend">${(C.config.pilares || []).map(pp => `<span style="--c:${pp.color}">${esc(pp.nombre)}</span>`).join("")}</div>
+        <div class="small muted" style="margin-top:6px">💡 idea · 🎬 en producción · ✅ listo para publicar · 🗓️ programado · 📤 publicado</div>
+      </div>
+      <div class="grid2" style="margin-top:18px">
+        <div class="card"><h2>Balance del mes por pilar</h2>
+          <div class="mixbar">${mix.map(x => `<i style="width:${(x.cant / n * 100).toFixed(1)}%;background:${x.color}"></i>`).join("")}</div>
+          <table class="small" style="width:100%;margin-top:8px">${mix.map(x => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.color}"></span> ${esc(x.nombre)}</td><td>${x.cant}</td><td class="muted">${delMes.length ? Math.round(x.cant / n * 100) : 0} % (objetivo ${x.objetivo || 0} %)</td></tr>`).join("")}</table></div>
+        <div class="card"><h2>Sin fecha</h2>${sinFecha.length ? sinFecha.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"};margin-bottom:6px">${icon[x.estado] || "💡"} ${esc(x.titulo)}</div>`).join("") : `<p class="muted small">Nada. Desde <a href="#/sugerencias">Sugerencias</a> podés mandar ideas al calendario.</p>`}</div>
+      </div>`;
+    const mv = d => { const dt = new Date(Y, M - 1 + d, 1); S.calMes = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`; views.calendario(); };
+    $("#prevM").onclick = () => mv(-1); $("#nextM").onclick = () => mv(1);
+    document.querySelectorAll("[data-pz]").forEach(e => e.onclick = () => openPieza(C.piezas.find(x => x.id === e.dataset.pz)));
+    document.querySelectorAll("[data-add]").forEach(e => e.onclick = () => openPieza({ fecha: e.dataset.add, hora: (C.config.ritmo || {}).hora || "", formato: "reel", canales: (C.config.ritmo || {}).canales || ["instagram", "tiktok"], estado: "idea" }));
+    $("#ritmo").onclick = openRitmo;
+    $("#verSemana").onclick = () => { S.calVista = "semana"; views.calendario(); };
+    $("#pedirPlan").onclick = () => {
+      const m = document.createElement("div"); m.className = "modal";
+      m.innerHTML = `<div class="box"><h2>🧠 Plan de ${meses[M - 1]} ${Y}</h2>
+        <p class="muted">Claude arma el mes según el ritmo y los pilares: qué video va cada día, con su gancho y producto, las fechas comerciales y qué filmar junto en un mismo día de rodaje.</p>
+        <textarea id="planTxt2" rows="3" placeholder="Opcional: ¿algo a tener en cuenta? Ej: lanzamos el sofá cama nuevo la segunda semana; el 15 cerramos por inventario."></textarea>
+        <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="cx">Cancelar</button><button class="btn pri big" id="ok2">Pedir el plan</button></div></div>`;
+      document.body.appendChild(m);
+      $("#cx", m).onclick = () => m.remove();
+      $("#ok2", m).onclick = async () => { await api("/api/calendario/pedir", { method: "POST", body: { mes: ym, texto: $("#planTxt2", m).value } }); m.remove(); S.calVista = "semana"; await views.calendario(); avisarClaude("Listo. Avisale a Claude para que arme el plan"); };
+    };
+  }
+
+function pedirFecha(titulo) {
+  return new Promise(res => {
+    const m = document.createElement("div"); m.className = "modal";
+    const t = new Date(); t.setDate(t.getDate() + 1);
+    m.innerHTML = `<div class="box"><h2>${esc(titulo)}</h2><input type="date" id="fd" value="${ymd(t)}" style="font-size:18px">
+      <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn ghost" id="fs">Sin fecha</button><button class="btn ghost" id="fc">Cancelar</button><button class="btn pri big" id="fo">Listo</button></div></div>`;
+    document.body.appendChild(m);
+    const fin = v => { m.remove(); res(v); };
+    $("#fc", m).onclick = () => fin(null); $("#fs", m).onclick = () => fin(""); $("#fo", m).onclick = () => fin($("#fd", m).value || "");
+  });
+}
 function openPieza(pz) {
+  if (!pz.id) return openPiezaForm(pz);
+  const m = document.createElement("div"); m.className = "modal";
+  const stTxt = { idea: "💡 Idea", en_produccion: "🎬 En producción", listo: "✅ Listo para publicar", programado: "🗓️ Programado", publicado: "📤 Publicado" };
+  const fecha = pz.fecha ? new Date(pz.fecha + "T12:00").toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" }) : "Sin fecha";
+  m.innerHTML = `<div class="box">
+    <div class="small muted" style="text-transform:capitalize">${esc(fecha)}${pz.hora ? " · " + esc(pz.hora) : ""} · ${esc(stTxt[pz.estado] || "💡 Idea")}</div>
+    <h2 style="font-size:24px;margin:6px 0 12px">${pz.produccion === "rapida" ? "⚡ " : ""}${esc(pz.titulo || "(sin título)")}</h2>
+    ${pz.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(pz.gancho)}</div>` : ""}
+    ${pz.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(pz.como_filmar)}</div>` : ""}
+    ${pz.producto ? `<div class="small" style="margin-top:8px">📦 ${esc(pz.producto)}</div>` : ""}
+    <div class="row" style="margin-top:18px">
+      ${pz.trabajo_id ? `<a class="btn pri big" href="#/trabajo/${esc(pz.trabajo_id)}">🎬 Ver en producción</a>` : `<button class="btn pri big" id="sVid">${pz.produccion === "rapida" ? "⚡ Ya lo filmé: cargarlo" : "🎬 Empezar"}</button>`}
+      ${pz.estado !== "publicado" ? `<button class="btn" id="sPub">📤 Ya se publicó</button>` : ""}
+      <span class="sp" style="flex:1"></span><button class="btn ghost" id="sEd">✏️ Editar</button><button class="btn ghost" id="sCx">Cerrar</button></div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  $("#sCx", m).onclick = () => m.remove();
+  $("#sEd", m).onclick = () => { m.remove(); openPiezaForm(pz); };
+  if ($("#sPub", m)) $("#sPub", m).onclick = async () => { await api("/api/calendario/pieza", { method: "POST", body: { pieza: { ...pz, estado: "publicado" } } }); m.remove(); toast("¡Bien! Marcado como publicado"); views.calendario(); };
+  if ($("#sVid", m)) $("#sVid", m).onclick = async () => { const r = await api(`/api/calendario/pieza/${pz.id}/video`, { method: "POST", body: {} }); m.remove();
+    location.hash = "#/trabajo/" + r.id;
+    if (pz.produccion === "rapida") toast("⚡ Cargá lo que filmaste y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700); };
+}
+
+function openPiezaForm(pz) {
   const C = S.cal, pil = C.config.pilares || [], prods = S.inicio.productos || [];
   const m = document.createElement("div"); m.className = "modal";
   const met = (pz.metricas || {});
@@ -856,13 +984,14 @@ function openPieza(pz) {
       <div class="field"><label class="f">Producto</label><select id="pPro"><option value="">— Marca / showroom —</option>${prods.map(x => `<option value="${x.id}" ${pz.producto_id === x.id ? "selected" : ""}>${esc(x.nombre)}</option>`).join("")}</select></div>
       <div class="field"><label class="f">Estado</label><select id="pEst">${[["idea", "💡 Idea"], ["en_produccion", "🎬 En producción"], ["listo", "✅ Listo para publicar"], ["programado", "🗓️ Programado"], ["publicado", "📤 Publicado"]].map(([v, l]) => `<option value="${v}" ${(pz.estado || "idea") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
     </div>
-    <div class="cols2"><div class="field"><label class="f">Formato de video</label><select id="pFv"><option value="">—</option>${FORMATOS_12.map(f => `<option ${pz.formato_video === f ? "selected" : ""}>${f}</option>`).join("")}</select></div>
-      <div class="field"><label class="f">Enfoque</label><select id="pEnf"><option value="">—</option>${["Enseñar", "Romper una creencia", "Caso real", "Conectar"].map(f => `<option ${pz.enfoque === f ? "selected" : ""}>${f}</option>`).join("")}</select></div></div>
-    <div class="field"><label class="f">Gancho</label><textarea id="pGan" rows="2">${esc(pz.gancho || "")}</textarea></div>
     <div class="cols2"><div class="field"><label class="f">Producción</label><select id="pProd"><option value="">—</option><option value="rapida" ${pz.produccion === "rapida" ? "selected" : ""}>⚡ Rápida (celular, se edita directo)</option><option value="cuidada" ${pz.produccion === "cuidada" ? "selected" : ""}>🎬 Cuidada (guion y plan de rodaje)</option></select></div>
       <div class="field"><label class="f">Cómo filmarla (si es rápida)</label><input type="text" id="pCf" value="${esc(pz.como_filmar || "")}" placeholder="Ej: celular fijo, abrir el sofá en una toma"></div></div>
+    <div class="field"><label class="f">Gancho</label><textarea id="pGan" rows="2">${esc(pz.gancho || "")}</textarea></div>
+    <details style="margin-bottom:12px"><summary>Más opciones</summary><div style="margin-top:10px">
+    <div class="cols2"><div class="field"><label class="f">Formato de video</label><select id="pFv"><option value="">—</option>${FORMATOS_12.map(f => `<option ${pz.formato_video === f ? "selected" : ""}>${f}</option>`).join("")}</select></div>
+      <div class="field"><label class="f">Enfoque</label><select id="pEnf"><option value="">—</option>${["Enseñar", "Romper una creencia", "Caso real", "Conectar"].map(f => `<option ${pz.enfoque === f ? "selected" : ""}>${f}</option>`).join("")}</select></div></div>
     <div class="field"><label class="f">Notas / por qué</label><textarea id="pNot" rows="2">${esc(pz.notas || "")}</textarea></div>
-    <div class="checks" style="margin-bottom:12px">${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].map(([v, l]) => `<label><input type="checkbox" data-can="${v}" ${(pz.canales || []).includes(v) ? "checked" : ""}> ${l}</label>`).join("")}</div>
+    <div class="checks">${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["facebook", "Facebook"]].map(([v, l]) => `<label><input type="checkbox" data-can="${v}" ${(pz.canales || []).includes(v) ? "checked" : ""}> ${l}</label>`).join("")}</div></div></details>
     <details ${pz.estado === "publicado" ? "open" : ""}><summary>📤 Publicación y resultados</summary>
       <div class="cols2" style="margin-top:10px"><div class="field"><label class="f">Link en Instagram</label><input type="text" id="pLig" value="${esc((pz.links || {}).instagram || "")}"></div>
         <div class="field"><label class="f">Link en TikTok</label><input type="text" id="pLtt" value="${esc((pz.links || {}).tiktok || "")}"></div></div>
@@ -894,7 +1023,7 @@ function openPieza(pz) {
   if ($("#pDel", m)) $("#pDel", m).onclick = async () => { if (confirm("¿Borrar esta pieza del calendario?")) { await api(`/api/calendario/pieza/${pz.id}/borrar`, { method: "POST", body: {} }); m.remove(); views.calendario(); } };
   if ($("#pVid", m)) $("#pVid", m).onclick = async () => { const id = await save(); if (!id) return;
     const r = await api(`/api/calendario/pieza/${id}/video`, { method: "POST", body: {} }); m.remove();
-    location.hash = "#/trabajo/" + r.id; setTimeout(() => avisarClaude("¡Video creado! Avisale a Claude para que escriba el guion"), 700); };
+    location.hash = "#/trabajo/" + r.id; if ($("#pProd", m).value === "rapida") toast("⚡ Cargá lo que filmaste y envialo"); else setTimeout(() => avisarClaude("¡Video creado! Avisale a Claude para que escriba el guion"), 700); };
 }
 
 const FORMATOS_12 = ["Antes y después", "Pregunta y respuesta", "Errores comunes", "Mitos y verdades", "Tutorial", "Ranking",
@@ -973,9 +1102,10 @@ async function renderReferente(rid) {
   let R;
   try { R = await api("/api/referente/" + rid); } catch { location.hash = "#/referentes"; return; }
   const f = R.ficha, P = R.propuestas || {};
+  const volver = f.tipo === "experto" ? ["#/marketing", "Marketing digital"] : ["#/referentes", "Muebles y deco"];
   const dias = ((S.cal || {}).config || {}).ritmo ? S.cal.config.ritmo.dias : ["martes", "jueves", "sabado"];
   $("#view").innerHTML = `
-    <div class="top"><a href="#/referentes" class="btn ghost">← Competencia</a><h1 style="font-size:28px">${esc(f.nombre)}</h1>
+    <div class="top"><a href="${volver[0]}" class="btn ghost">← ${volver[1]}</a><h1 style="font-size:28px">${esc(f.nombre)}</h1>
       ${R.estado === "listo" ? '<span class="chip nadie">Analizado</span>' : R.estado === "por_analizar" ? '<span class="chip claude">Esperando a Claude</span>' : ""}
       <span class="sp"></span>${f.link ? `<a class="btn ghost" href="${esc(f.link)}" target="_blank">Abrir la cuenta ↗</a>` : ""}</div>
     ${R.estado === "por_analizar" ? `<div class="claudebar"><div class="ic">🔍</div><div><b>Claude tiene que analizar esta cuenta</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
@@ -984,7 +1114,7 @@ async function renderReferente(rid) {
         <div class="cols2">
           <div class="field"><label class="f">Usuario</label><input type="text" data-rk="nombre" value="${esc(f.nombre || "")}"></div>
           <div class="field"><label class="f">Red</label><select data-rk="red">${[["instagram", "Instagram"], ["tiktok", "TikTok"], ["ambas", "Las dos"]].map(([v, l]) => `<option value="${v}" ${f.red === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-          <div class="field"><label class="f">Tipo</label><select data-rk="tipo"><option value="">—</option>${[["competidor", "Competidor (mueblería de Argentina)"], ["rubro", "Referente del rubro (otro país o marca grande)"], ["otro", "Otro rubro (me gusta su formato)"], ["experto", "Experto en redes (aprender su método)"]].map(([v, l]) => `<option value="${v}" ${f.tipo === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
+          <div class="field"><label class="f">Tipo</label><select data-rk="tipo"><option value="">—</option>${[["rubro", "Muebles y deco"], ["otro", "Otro rubro (me gusta su formato)"], ["experto", "Marketing digital (aprender su método)"]].map(([v, l]) => `<option value="${v}" ${(f.tipo === "competidor" ? "rubro" : f.tipo) === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
           <div class="field"><label class="f">Seguidores (aprox.)</label><input type="text" data-rk="seguidores" value="${esc(f.seguidores || "")}" placeholder="Ej: 120 mil"></div>
         </div>
         <div class="field"><label class="f">Link</label><input type="text" data-rk="link" value="${esc(f.link || "")}" placeholder="https://www.instagram.com/..."></div>
@@ -1024,14 +1154,14 @@ async function renderReferente(rid) {
     if (sin && !confirm("Todavía no cargaste videos ni capturas de esta cuenta.\n\nClaude no puede entrar a Instagram: sin material solo busca información pública (web, notas, tienda online) y el análisis va a ser limitado.\n\n¿Analizar igual?")) return;
     await api(`/api/referente/${rid}/guardar`, { method: "POST", body: collect() });
     await api(`/api/referente/${rid}/analizar`, { method: "POST", body: { sin_material: sin } }); await renderReferente(rid); avisarClaude("Listo. Avisale a Claude para que analice la cuenta"); } catch (e) { toast(e.message, true); } };
-  $("#rDel").onclick = async () => { if (confirm("¿Borrar este referente y su material?")) { await api(`/api/referente/${rid}/borrar`, { method: "POST", body: {} }); location.hash = "#/referentes"; } };
+  $("#rDel").onclick = async () => { if (confirm("¿Borrar este referente y su material?")) { await api(`/api/referente/${rid}/borrar`, { method: "POST", body: {} }); location.hash = volver[0]; } };
   document.querySelectorAll("[data-fmt]").forEach(b => b.onclick = async () => {
     const i = +b.dataset.fmt, dia = $(`[data-dia="${i}"]`).value;
     await api(`/api/referente/${rid}/a-calendario`, { method: "POST", body: { dia, formato: P.formatos[i].nombre } });
     toast(`Listo: los ${dia} el formato fijo es «${P.formatos[i].nombre}»`);
   });
-  document.querySelectorAll("[data-idea2]").forEach(b => b.onclick = async () => { await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: { ideas: [+b.dataset.idea2] } }); toast("Agregada a Sugerencias"); renderReferente(rid); });
-  if ($("#todasSug")) $("#todasSug").onclick = async () => { const r = await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Sugerencias`); renderReferente(rid); };
+  document.querySelectorAll("[data-idea2]").forEach(b => b.onclick = async () => { await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: { ideas: [+b.dataset.idea2] } }); toast("Agregada a Ideas"); renderReferente(rid); });
+  if ($("#todasSug")) $("#todasSug").onclick = async () => { const r = await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Ideas`); renderReferente(rid); };
   if ($("#mkEstilo")) $("#mkEstilo").onclick = async () => { const r = await api(`/api/referente/${rid}/crear-estilo`, { method: "POST", body: {} });
     location.hash = "#/estilos/" + r.estilo; setTimeout(() => avisarClaude("Estilo creado. Avisale a Claude para que lo analice"), 700); };
 }
@@ -1402,17 +1532,21 @@ async function refreshJob(force = false) {
 
 // ------------------------------------------------------------------ navegación
 async function route() {
-  const h = location.hash.replace(/^#\/?/, "").split("/");
-  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === (h[0] === "trabajo" ? "trabajos" : h[0] || "trabajos")));
+  let h = location.hash.replace(/^#\/?/, "").split("/");
+  if (!h[0]) h = ["calendario"];
+  document.querySelectorAll(".modal").forEach(m => m.remove());
+  const navOn = { trabajo: "produccion", trabajos: "produccion" }[h[0]] || h[0];
+  document.querySelectorAll("[data-nav]").forEach(a => a.classList.toggle("on", a.dataset.nav === navOn));
   S.job = h[0] === "trabajo" ? S.job : null; S.ver = null;
   try {
     if (h[0] === "trabajo") await views.trabajo(h[1]);
     else if (h[0] === "estilos") await views.estilos(h[1]);
     else if (h[0] === "productos") await views.productos(h[1]);
-    else if (h[0] === "referentes") await views.referentes(h[1]);
-    else if (h[0] === "calendario") await views.calendario();
+    else if (h[0] === "referentes") await views.referentes(h[1], "rubro");
+    else if (h[0] === "marketing") await views.referentes(h[1], "experto");
+    else if (h[0] === "produccion" || h[0] === "trabajos") await views.trabajos();
     else if (views[h[0]]) await views[h[0]]();
-    else await views.trabajos();
+    else await views.calendario();
   } catch (e) { $("#view").innerHTML = `<div class="card empty"><b>No se pudo abrir</b>${esc(e.message)}<br><br><a class="btn" href="#/">Volver</a></div>`; }
 }
 window.addEventListener("hashchange", route);
@@ -1422,7 +1556,7 @@ setInterval(async () => {
   try {
     const h = location.hash;
     if (h.startsWith("#/trabajo/")) return refreshJob();
-    if (h === "" || h === "#/" ) {
+    if (h === "#/produccion") {
       const prev = JSON.stringify(S.inicio?.trabajos) + S.inicio?.pendientes;
       await loadInicio();
       if (JSON.stringify(S.inicio.trabajos) + S.inicio.pendientes !== prev) views.trabajos();

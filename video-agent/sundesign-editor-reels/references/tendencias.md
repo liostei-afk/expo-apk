@@ -1,5 +1,7 @@
 # Tendencias y competencia — que la app no quede vieja
 
+La app muestra esta sección poco (está en Configuración): es información **para vos**, para dar mejores ideas. Las **1–2 mejores ideas** que salen de acá agregalas vos al principio de `sugerencias/sugerencias.json` (formato y reglas de `agente-marketing.md`: rápidas, cortas y concretas, con `origen`) y marcalas `"en_sugerencias": true` en `vigentes.json → ideas`; el operador no tiene que pasarlas a mano.
+
 Lo que está en las otras guías (formatos, fórmulas, ritmo de publicación, estilos de edición) es la **base**: funciona hoy, pero las redes cambian cada pocos meses. Esta investigación detecta qué cambió y lo convierte en **reglas vigentes**, **cambios propuestos** e **ideas**. El operador aprueba los cambios; vos los aplicás.
 
 ## Regla de oro para todo lo demás
@@ -17,7 +19,7 @@ Antes de proponer ideas, escribir un guion, armar el calendario, sugerir conteni
    - Medios de marketing digital con datos (Social Media Today, Later, Hootsuite, Buffer, Sprout Social, Metricool, HubSpot) y medios argentinos de marketing y retail.
    - Del rubro: muebles y deco en Argentina y afuera (tendencias de producto, colores, materiales, fechas comerciales que se vienen).
    - **No inventes fuentes ni datos.** Cada tendencia lleva al menos una fuente o evidencia concreta. Si no tenés búsqueda web disponible, decilo en el informe y trabajá solo con lo de abajo.
-2. **Competencia** (`referentes/*/referente.json`, `informe.md`, `material/`): mirá el material nuevo (archivos posteriores al último análisis) y buscá en internet información pública de cada cuenta (web, tienda online, notas, promociones). **No podés entrar a Instagram ni TikTok**: no inventes qué publicaron; si no hay material nuevo, decí "sin material nuevo" y pedile al operador capturas.
+2. **Referentes de muebles y deco** (`referentes/*/referente.json` con tipo `rubro`/`otro`; los `experto` se revisan por su método, `informe.md`, `material/`): mirá el material nuevo (archivos posteriores al último análisis) y buscá en internet información pública de cada cuenta (web, tienda online, notas, promociones). **No podés entrar a Instagram ni TikTok**: no inventes qué publicaron; si no hay material nuevo, decí "sin material nuevo" y pedile al operador capturas.
 3. **Lo que vio el operador**: `tendencias/observaciones.json` (y archivos en `tendencias/observaciones/`). Tomalo en serio: es lo que aparece en el feed de un argentino que vende muebles. Marcá cada una con `"procesada": true`.
 4. **Lo propio**: trabajos publicados, `calendario/piezas.json → metricas` si hay, `calendario/config.json` (ritmo, equipo, formatos fijos) y la ficha de estilo predeterminada. Lo que les funciona a ellos pesa más que lo que dice un blog.
 
@@ -53,7 +55,7 @@ Antes de proponer ideas, escribir un guion, armar el calendario, sugerir conteni
 ```
 - Conservá los `cambios` anteriores que ya estén `aplicado` o `rechazado` (no los propongas de nuevo salvo que haya algo nuevo que lo justifique).
 - `cambios`: 1–5, concretos y aplicables ("subtítulos de 2–3 palabras en vez de palabra por palabra", "pasar de 3 a 4 reels por semana solo si el equipo puede: hoy filman X horas"). Respetá la capacidad del equipo de `calendario/config.json`.
-- `ideas`: 3–5, con productos reales del catálogo.
+- `ideas`: 3–5, con productos reales del catálogo. Las 1–2 mejores, además, a `sugerencias/sugerencias.json` (ver arriba).
 ### `tendencias/vigentes.md` (lo que leen las demás tareas)
 Corto (máx. 40 líneas), en forma de reglas: **Hacer ahora**, **Dejar de hacer**, **Ganchos y formatos que funcionan**, **Edición**, **Frecuencia**, **Reglas aprobadas por el operador** (los cambios `aplicado`, con fecha). Al principio: `Vigente desde AAAA-MM-DD`.
 ### Al terminar

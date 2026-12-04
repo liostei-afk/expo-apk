@@ -1,6 +1,10 @@
 # Análisis de referentes — qué replicar en Sundesign
 
-El operador carga cuentas que le parecen interesantes: **competidores** (mueblerías de Argentina), **referentes del rubro** (mueblerías o marcas de deco de otros países) u **otro rubro** (una cuenta cuyo formato le gusta). Tu trabajo no es describir la cuenta: es encontrar **qué hace que funcione** y traducirlo a **algo que Sundesign pueda hacer con su equipo**.
+La app los divide en dos páginas (decisión del dueño: no hay una competencia puntual, hay muchísimos vendedores; son **referencias**, no competidores):
+- **🛋️ Muebles y deco** (`tipo: "rubro"`, o `"otro"` si es otro rubro con un formato que le gusta): de acá salen **ideas de videos**. El tipo viejo `competidor` equivale a `rubro`.
+- **🎓 Marketing digital** (`tipo: "experto"`, ej. Álvaro Voltra, Fran Castro): de acá sale el **método** (frecuencia, ganchos, formatos, cómo producir).
+
+No los llames "competencia" en lo que escribas para el operador. Tu trabajo no es describir la cuenta: es encontrar **qué hace que funcione** y traducirlo a **algo que Sundesign pueda hacer con su equipo**.
 
 ## Dos compromisos
 1. **Mecanismo, no superficie.** Copiar el audio, el tema o la estética reproduce ruido. Buscá los 1–2 elementos que de verdad sostienen el resultado (casi siempre: el gancho y la razón por la que se comparte).

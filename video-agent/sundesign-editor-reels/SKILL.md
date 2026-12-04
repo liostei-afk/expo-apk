@@ -31,7 +31,7 @@ Si piden sugerencias ("qué reels hacemos", "qué publicamos este mes"), seguí 
 Si piden un **calendario o plan del mes** ("armá el calendario de diciembre", "qué publicamos cada día"), seguí `references/calendario.md` (ritmo sostenible, pilares, series, fechas comerciales, días de rodaje en tanda, publicación y métricas).
 
 ## Referentes: aprender de otras cuentas
-Si piden analizar cuentas de competidores o referentes ("mirá esta cuenta", "qué podemos copiar de…"), seguí `references/referentes.md`: mecanismo y no superficie, honestidad sobre lo que no es replicable, y todo traducido a lo que Sundesign puede hacer con su equipo.
+Si piden analizar cuentas de referentes (muebles y deco, o marketing digital) ("mirá esta cuenta", "qué podemos copiar de…"), seguí `references/referentes.md`: mecanismo y no superficie, honestidad sobre lo que no es replicable, y todo traducido a lo que Sundesign puede hacer con su equipo.
 
 ## Tendencias: que nada quede viejo
 **Antes de proponer ideas, escribir un guion, armar el calendario, sugerir contenido o editar, leé `tendencias/vigentes.md` si existe**: son las reglas vigentes que salen de investigar redes y competencia, y mandan sobre las guías base (nunca sobre las reglas de marca). Para investigar tendencias o aplicar cambios aprobados, seguí `references/tendencias.md`. **Modo volumen** (decisión del dueño): la mayoría de los videos son rápidos y se editan directo; seguí `references/modo-volumen.md` (piso de calidad, 2 versiones con distinto gancho, formatos de 15 minutos). Para estrategia de volumen, multiplataforma y embudo, tené en cuenta `references/metodo-fran-castro.md` y `references/metodo-alvaro-voltra.md` (referente elegido por el dueño), adaptado a la capacidad real del equipo.

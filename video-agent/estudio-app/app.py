@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.02b"
+VERSION = "2026.12.04"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -367,9 +367,9 @@ def style_summary(d):
 
 
 REFERENTES_INICIALES = [  # cuentas que eligió Lionel como referentes (se cargan una sola vez)
-    ("@malordesign", "competidor"), ("@livingfactorysillones", "competidor"), ("@edgorhauss", "competidor"),
-    ("@azul_buenos_aires", "competidor"), ("@livingcouch", "competidor"),
-    ("@artesofasillones", "competidor"), ("@monaco.dh", "competidor"), ("@reina.sillones", "competidor"),
+    ("@malordesign", "rubro"), ("@livingfactorysillones", "rubro"), ("@edgorhauss", "rubro"),
+    ("@azul_buenos_aires", "rubro"), ("@livingcouch", "rubro"),
+    ("@artesofasillones", "rubro"), ("@monaco.dh", "rubro"), ("@reina.sillones", "rubro"),
     ("Francisco Castro", "experto"), ("Álvaro Voltra", "experto"),
 ]
 REFERENTES_EXTRA = {
@@ -413,6 +413,12 @@ def seed_research():
                                           "historial": [{"fecha": now(), "evento": "Cargado como referente inicial"}]})
         ya.add(nombre)
     marca.write_text("\n".join(sorted(ya)) + "\n", encoding="utf-8")
+    # "competidor" pasó a ser "rubro" (no hay una competencia puntual: son referentes de muebles y deco)
+    for d in (ROOT / "referentes").glob("*/referente.json"):
+        f = read_json(d, {})
+        if f.get("tipo") == "competidor":
+            f["tipo"] = "rubro"
+            write_json(d, f)
 
 
 def tend_dias(vig):
@@ -986,8 +992,9 @@ class Handler(BaseHTTPRequestHandler):
                 d = ROOT / "referentes" / f"{rid}-{k}"
                 k += 1
             (d / "material").mkdir(parents=True)
+            tipo = data.get("tipo") if data.get("tipo") in ("rubro", "otro", "experto") else ""
             write_json(d / "referente.json", {"nombre": nombre if nombre.startswith("@") or " " in nombre else "@" + nombre, "red": "instagram",
-                                              "tipo": "", "estado": "borrador", "creado": now(), "actualizado": now(),
+                                              "tipo": tipo, "estado": "borrador", "creado": now(), "actualizado": now(),
                                               "historial": [{"fecha": now(), "evento": "Creado"}]})
             return self.send_json({"id": d.name})
 
