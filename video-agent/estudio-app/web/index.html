@@ -89,7 +89,7 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .idea { border: 1px solid var(--line); border-radius: 14px; padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
 .idea.rec { border: 2px solid var(--yellow); }
 .opciones { display: grid; gap: 8px; }
-.card.hoy { border: 3px solid var(--yellow); max-width: 760px; }
+.card.hoy, .card.reserva { border: 3px solid var(--yellow); max-width: 760px; } .card.reserva { margin-top: 22px; border-style: dashed; }
 .lista { display: grid; gap: 8px; max-width: 760px; }
 .lista .li { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .lista .li .t { flex: 1; min-width: 0; font-family: "Oswald"; font-size: 16px; } .lista .li .btn { padding: 7px 12px; }
@@ -252,7 +252,6 @@ ol.help li { margin-bottom: 10px; line-height: 1.5; }
     <div class="brand"><img src="/web/logo.png" alt=""><div><b>APP<br>SUNDESIGN</b><small>Central de marketing</small></div></div>
     <nav class="nav">
       <a href="#/calendario" data-nav="calendario">📅 Esta semana</a>
-      <a href="#/sugerencias" data-nav="sugerencias">💡 Ideas <span class="count" id="navSug" hidden></span></a>
       <a href="#/produccion" data-nav="produccion">🎬 Producción <span class="count" id="navCount" hidden></span></a>
       <div class="navsec">Referentes</div>
       <a href="#/referentes" data-nav="referentes" class="sub">🛋️ Muebles y deco</a>
@@ -372,8 +371,6 @@ async function loadInicio() {
   const n = S.inicio.pendientes, c = $("#navCount");
   const mine = S.inicio.trabajos.filter(t => t.quien === "operador" && t.estado !== "borrador").length;
   c.hidden = !mine; c.textContent = mine;
-  const ns = $("#navSug"), nsug = (S.inicio.sugerencias.items || []).filter(x => !x.usada && !x.descartada).length;
-  ns.hidden = !nsug || S.inicio.sugerencias.estado === "pendiente"; ns.textContent = nsug;
   const nt = $("#navTend"), T = S.inicio.tendencias || {};
   nt.hidden = !T.cambios; nt.textContent = T.cambios || "";
   const U = S.inicio.actualizacion || {};
@@ -679,8 +676,8 @@ const views = {
         ${ideas.length ? `<div class="card"><h2>💡 Ideas con lo que está funcionando</h2>${ideas.map((x, i) => `<div class="idea" style="margin-bottom:10px">
             <div class="row" style="gap:6px">${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.producto ? `<span class="badge g">📦 ${esc(x.producto)}</span>` : ""}</div>
             <h3>${esc(x.titulo)}</h3><div class="v small"><b>Gancho:</b> ${esc(x.gancho || "")}</div>${x.por_que ? `<div class="small muted">${esc(x.por_que)}</div>` : ""}
-            ${x.en_sugerencias ? '<span class="small muted">✓ En Ideas</span>' : `<button class="btn" data-tidea="${i}">🧠 Pasar a Ideas</button>`}</div>`).join("")}
-          ${ideas.some(x => !x.en_sugerencias) ? `<button class="btn pri" id="tTodas">🧠 Pasar todas a Ideas</button>` : ""}</div>` : ""}
+            ${x.en_sugerencias ? '<span class="small muted">✓ En la reserva</span>' : `<button class="btn" data-tidea="${i}">🧠 Pasar a la reserva</button>`}</div>`).join("")}
+          ${ideas.some(x => !x.en_sugerencias) ? `<button class="btn pri" id="tTodas">🧠 Pasar todas a la reserva</button>` : ""}</div>` : ""}
         <div class="card" id="tCfg"><h2>⚙️ Cada cuánto investigar</h2>
           <div class="cols2"><div class="field"><label class="f">Frecuencia</label><select data-tk="frecuencia_dias">${[[15, "Cada 15 días"], [30, "Una vez por mes"], [60, "Cada 2 meses"]].map(([v, l]) => `<option value="${v}" ${+cfg.frecuencia_dias === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
             <div class="field"><label class="f">Automático</label><label class="row small" style="gap:6px"><input type="checkbox" data-tk="automatico" ${cfg.automatico ? "checked" : ""} style="width:auto"> Ponerlo en la lista de Claude solo cuando venza</label></div></div>
@@ -704,61 +701,9 @@ const views = {
     $("#obsOk").onclick = async () => { try { await api("/api/tendencias/observacion", { method: "POST", body: { texto: $("#obsTxt").value, archivos: subidos } }); toast("Guardado. Claude lo ve en la próxima investigación"); views.tendencias(); } catch (e) { toast(e.message, true); } };
     document.querySelectorAll("[data-obsdel]").forEach(b => b.onclick = async () => { await api("/api/tendencias/observacion/borrar", { method: "POST", body: { id: b.dataset.obsdel } }); views.tendencias(); });
     document.querySelectorAll("[data-cambio]").forEach(b => b.onclick = async () => { await api("/api/tendencias/cambio", { method: "POST", body: { id: b.dataset.cambio, estado: b.dataset.est } }); views.tendencias(); });
-    document.querySelectorAll("[data-tidea]").forEach(b => b.onclick = async () => { await api("/api/tendencias/a-sugerencias", { method: "POST", body: { ideas: [+b.dataset.tidea] } }); toast("Agregada a Ideas"); views.tendencias(); });
-    if ($("#tTodas")) $("#tTodas").onclick = async () => { const r = await api("/api/tendencias/a-sugerencias", { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Ideas`); views.tendencias(); };
+    document.querySelectorAll("[data-tidea]").forEach(b => b.onclick = async () => { await api("/api/tendencias/a-sugerencias", { method: "POST", body: { ideas: [+b.dataset.tidea] } }); toast("Agregada a la reserva"); views.tendencias(); });
+    if ($("#tTodas")) $("#tTodas").onclick = async () => { const r = await api("/api/tendencias/a-sugerencias", { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a la reserva`); views.tendencias(); };
     document.querySelectorAll("[data-inf]").forEach(d => d.addEventListener("toggle", async () => { if (!d.open || d.dataset.ok) return; const r = await api("/api/tendencias/informe/" + d.dataset.inf); d.querySelector(".md").innerHTML = md(r.texto); d.dataset.ok = 1; }));
-  },
-
-  async sugerencias() {
-    const d = await loadInicio(), sg = d.sugerencias;
-    const all = sg.items.map((x, i) => ({ ...x, i }));
-    const rank = x => (x.prioridad === "alta" ? 0 : x.prioridad === "media" ? 1 : 2) + (x.produccion === "rapida" ? 0 : .5);
-    const activas = all.filter(x => !x.descartada && !x.usada).sort((p, q) => rank(p) - rank(q));
-    const usadas = all.filter(x => x.usada && !x.descartada);
-    const top = activas[0], resto = activas.slice(1);
-    const pend = sg.estado === "pendiente";
-    const btnHacer = x => `<button class="btn pri ${x === top ? "big" : ""}" data-usar="${x.i}">${x.produccion === "rapida" ? "⚡ Hacerlo" : "🎬 Empezar"}</button>`;
-    $("#view").innerHTML = `<div class="top"><h1>Ideas</h1><span class="sp"></span>
-        ${activas.length ? `<button class="btn ghost" id="pedirSug" ${pend ? "disabled" : ""}>🧠 Pedir ideas nuevas</button>` : ""}</div>
-      ${pend ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude está pensando ideas nuevas</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : ""}
-      ${top ? `<div class="card hoy">
-          <div class="k">Hacé esta hoy</div>
-          <h2 style="font-size:26px;margin:4px 0 10px">${top.produccion === "rapida" ? "⚡ " : ""}${esc(top.titulo)}</h2>
-          ${top.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(top.gancho)}</div>` : ""}
-          ${top.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(top.como_filmar)}</div>` : ""}
-          ${top.producto ? `<div class="small" style="margin-top:8px">📦 ${esc(top.producto)}</div>` : ""}
-          <div class="row" style="margin-top:16px">${btnHacer(top)}
-            ${top.en_calendario ? '<span class="small muted">📅 Ya está en el calendario</span>' : `<button class="btn" data-cal="${top.i}">📅 Otro día</button>`}
-            <button class="btn ghost" data-desc="${top.i}">No me gusta, otra</button></div>
-          ${top.por_que_ahora || top.origen ? `<details style="margin-top:12px"><summary class="small muted">¿Por qué esta?</summary><div class="small" style="margin-top:6px">${esc(top.por_que_ahora || "")}${top.origen ? `<div class="muted">Sale de: ${esc(top.origen)}</div>` : ""}</div></details>` : ""}
-        </div>` : (!pend ? `<div class="card empty"><b>No hay ideas pendientes</b>Pedile a Claude ideas nuevas: te da pocas y concretas, listas para filmar.<br><br>
-          <textarea id="sugTxt" rows="2" placeholder="Opcional: ¿en qué se enfoca? Ej: el sofá cama nuevo; se viene el Hot Sale"></textarea><br><br>
-          <button class="btn pri big" id="pedirSug">🧠 Pedir ideas</button></div>` : "")}
-      ${resto.length ? `<h2 style="margin-top:24px">Después</h2><div class="lista">${resto.map(x => `<div class="li">
-          <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo)}${x.producto ? ` <span class="muted small">· ${esc(x.producto)}</span>` : ""}</div>
-          ${btnHacer(x)}${x.en_calendario ? '<span class="small muted" title="En el calendario">📅</span>' : `<button class="btn ghost" data-cal="${x.i}" title="Al calendario">📅</button>`}<button class="btn ghost" data-desc="${x.i}" title="Descartar">✕</button></div>`).join("")}</div>` : ""}
-      ${usadas.length ? `<details style="margin-top:20px"><summary class="small muted">Ya usadas (${usadas.length})</summary><div class="lista" style="margin-top:8px">${usadas.map(x => `<div class="li"><div class="t muted">${esc(x.titulo)}</div><a class="btn ghost" href="#/trabajo/${esc(x.usada)}">Ver ›</a></div>`).join("")}</div></details>` : ""}`;
-    $("#pedirSug") && ($("#pedirSug").onclick = async () => {
-      let texto = $("#sugTxt") ? $("#sugTxt").value : prompt("¿En qué querés que se enfoque? (podés dejarlo vacío)", "");
-      if (texto === null) return;
-      await api("/api/sugerencias/pedir", { method: "POST", body: { texto } });
-      await views.sugerencias(); avisarClaude("Listo. Avisale a Claude para que proponga ideas");
-    });
-    document.querySelectorAll("[data-usar]").forEach(b => b.onclick = async () => {
-      const r = await api("/api/sugerencias/usar", { method: "POST", body: { i: +b.dataset.usar } });
-      const rap = (sg.items[+b.dataset.usar] || {}).produccion === "rapida";
-      location.hash = "#/trabajo/" + r.id;
-      if (rap) toast("⚡ Filmalo, cargalo y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700);
-    });
-    document.querySelectorAll("[data-cal]").forEach(b => b.onclick = async () => {
-      const f = await pedirFecha("¿Qué día la publicamos?");
-      if (f === null) return;
-      await api("/api/calendario/desde-sugerencia", { method: "POST", body: { i: +b.dataset.cal, fecha: f } });
-      toast("Agregada al calendario"); views.sugerencias();
-    });
-    document.querySelectorAll("[data-desc]").forEach(b => b.onclick = async () => {
-      await api("/api/sugerencias/descartar", { method: "POST", body: { i: +b.dataset.desc } }); views.sugerencias();
-    });
   },
 
   async musica() {
@@ -779,7 +724,7 @@ const views = {
       <div class="grid2"><div class="card"><ol class="help">
         <li><b>Mirá «📅 Esta semana»</b>: qué toca publicar cada día. Tocá una publicación para ver el gancho y cómo filmarla.</li>
         <li><b>Filmá y cargalo</b>: «⚡ Ya lo filmé» (o «🎬 Producción» → «＋ Nuevo») → arrastrá lo que filmaste y enviáselo a Claude con el botón amarillo. El mensaje ya queda copiado: pegalo en Claude (<kbd>Ctrl</kbd> + <kbd>V</kbd> y <kbd>Enter</kbd>).</li>
-        <li><b>Si no sabés qué hacer</b>: «💡 Ideas» te muestra una sola idea para hacer hoy.</li>
+        <li><b>Plan B</b>: si te sobra tiempo o no se pudo filmar lo de hoy, abajo de la semana hay una idea de reserva lista: «⚡ La hago hoy».</li>
         <li><b>Revisá el video</b>: miralo en la app (y una vez en el celular). Si algo no va, pausá en ese momento, tocá «Marcar este segundo» y escribí la corrección. Cada corrección es una versión nueva.</li>
         <li><b>Publicá</b>: descargá el video, copiá el texto de la publicación y subilo a Instagram o TikTok. Después marcalo como publicado.</li>
       </ol>
@@ -851,7 +796,8 @@ function calSemana(C) {
           <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo || "(sin título)")}</div>
           <div class="s">${esc(stTxt[x.estado] || "💡 Idea")}${x.hora ? " · " + esc(x.hora) : ""}</div></div>`).join("")}
         ${toca}<button class="wadd" data-add="${f}">＋</button></div>`; }).join("")}</div>
-    <p class="small muted" style="margin-top:12px">Tocá una publicación para ver el gancho, cómo filmarla y pasarla a producción. ⚡ = rápida (celu, 15 minutos).</p>`;
+    <p class="small muted" style="margin-top:12px">Tocá una publicación para ver el gancho y cómo filmarla. ⚡ = rápida (celu, 15 minutos).</p>
+    ${esEsta ? reservaHTML() : ""}`;
   const mover = n => { const d = new Date(lun); d.setDate(d.getDate() + n); S.calSemana = ymd(d); views.calendario(); };
   $("#wPrev").onclick = () => mover(-7); $("#wNext").onclick = () => mover(7);
   if ($("#wHoy")) $("#wHoy").onclick = () => { S.calSemana = null; views.calendario(); };
@@ -859,6 +805,36 @@ function calSemana(C) {
   if ($("#wPlan")) $("#wPlan").onclick = () => { S.calVista = "mes"; S.calMes = fechas[3].slice(0, 7); views.calendario().then(() => $("#pedirPlan").click()); };
   document.querySelectorAll("[data-pz]").forEach(e => e.onclick = () => openPieza(C.piezas.find(x => x.id === e.dataset.pz)));
   document.querySelectorAll("[data-add]").forEach(e => e.onclick = () => openPieza({ fecha: e.dataset.add, hora: (C.config.ritmo || {}).hora || "", formato: "reel", canales: (C.config.ritmo || {}).canales || ["instagram", "tiktok"], estado: "idea", produccion: "rapida" }));
+  bindReserva(today);
+}
+function reservas() {
+  const sg = S.inicio.sugerencias || { items: [] };
+  const rank = x => (x.prioridad === "alta" ? 0 : x.prioridad === "media" ? 1 : 2) + (x.produccion === "rapida" ? 0 : .5);
+  return (sg.items || []).map((x, i) => ({ ...x, i })).filter(x => !x.usada && !x.descartada && !x.en_calendario).sort((p, q) => rank(p) - rank(q));
+}
+function reservaHTML() {
+  const sg = S.inicio.sugerencias || {}, r = reservas(), x = r[0], pend = sg.estado === "pendiente";
+  const titulo = `<div class="k">Plan B · ¿te sobra tiempo o no se pudo filmar lo de hoy?</div>`;
+  if (!x) return `<div class="card reserva">${titulo}
+    ${pend ? `<p style="margin:6px 0 10px">Claude está preparando ideas de reserva.</p><button class="btn pri" onclick="avisarClaude()">📨 Avisar a Claude</button>`
+      : `<p style="margin:6px 0 10px">No quedan ideas de reserva.</p><button class="btn pri" id="rvPedir">🧠 Pedir ideas de reserva</button>`}</div>`;
+  return `<div class="card reserva">${titulo}
+    <h2 style="font-size:22px;margin:6px 0 8px">Hacé esta ${x.produccion === "rapida" ? "⚡" : "🎬"} ${esc(x.titulo)}</h2>
+    ${x.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(x.gancho)}</div>` : ""}
+    ${x.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(x.como_filmar)}</div>` : ""}
+    <div class="row" style="margin-top:14px"><button class="btn pri big" id="rvUsar">${x.produccion === "rapida" ? "⚡ La hago hoy" : "🎬 Empezar hoy"}</button>
+      <button class="btn ghost" id="rvOtra">Otra</button>
+      <span class="small muted">${r.length > 2 ? `Quedan ${r.length - 1} más en reserva` : r.length === 2 ? "Queda 1 más en reserva" : "Es la última de reserva"}</span></div></div>`;
+}
+function bindReserva(today) {
+  const x = reservas()[0];
+  if ($("#rvPedir")) $("#rvPedir").onclick = async () => { await api("/api/sugerencias/pedir", { method: "POST", body: { texto: "Ideas de reserva (plan B de la semana)" } }); await views.calendario(); avisarClaude("Listo. Avisale a Claude para que prepare ideas"); };
+  if ($("#rvOtra")) $("#rvOtra").onclick = async () => { await api("/api/sugerencias/descartar", { method: "POST", body: { i: x.i } }); views.calendario(); };
+  if ($("#rvUsar")) $("#rvUsar").onclick = async () => {
+    const r = await api("/api/sugerencias/usar", { method: "POST", body: { i: x.i, fecha: today } });
+    location.hash = "#/trabajo/" + r.id;
+    if (x.produccion === "rapida") toast("⚡ Quedó en el calendario de hoy. Filmalo, cargalo y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700);
+  };
 }
 async function calMes(C) {
     const ym = S.calMes || new Date().toISOString().slice(0, 7);
@@ -912,7 +888,7 @@ async function calMes(C) {
         <div class="card"><h2>Balance del mes por pilar</h2>
           <div class="mixbar">${mix.map(x => `<i style="width:${(x.cant / n * 100).toFixed(1)}%;background:${x.color}"></i>`).join("")}</div>
           <table class="small" style="width:100%;margin-top:8px">${mix.map(x => `<tr><td><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${x.color}"></span> ${esc(x.nombre)}</td><td>${x.cant}</td><td class="muted">${delMes.length ? Math.round(x.cant / n * 100) : 0} % (objetivo ${x.objetivo || 0} %)</td></tr>`).join("")}</table></div>
-        <div class="card"><h2>Sin fecha</h2>${sinFecha.length ? sinFecha.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"};margin-bottom:6px">${icon[x.estado] || "💡"} ${esc(x.titulo)}</div>`).join("") : `<p class="muted small">Nada. Desde <a href="#/sugerencias">Sugerencias</a> podés mandar ideas al calendario.</p>`}</div>
+        <div class="card"><h2>Sin fecha</h2>${sinFecha.length ? sinFecha.map(x => `<div class="pz" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"};margin-bottom:6px">${icon[x.estado] || "💡"} ${esc(x.titulo)}</div>`).join("") : `<p class="muted small">Nada.</p>`}</div>
       </div>`;
     const mv = d => { const dt = new Date(Y, M - 1 + d, 1); S.calMes = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`; views.calendario(); };
     $("#prevM").onclick = () => mv(-1); $("#nextM").onclick = () => mv(1);
@@ -1138,8 +1114,8 @@ async function renderReferente(rid) {
       ${(P.ideas || []).length ? `<div class="card"><h2>💡 Ideas para Sundesign</h2>${P.ideas.map((x, i) => `<div class="idea" style="margin-bottom:10px">
           <div class="row" style="gap:6px">${x.formato ? `<span class="badge g">${esc(x.formato)}</span>` : ""}${x.formula ? `<span class="badge g">📐 ${esc(x.formula)}</span>` : ""}</div>
           <h3>${esc(x.titulo)}</h3><div class="v small"><b>Gancho:</b> ${esc(x.gancho || "")}</div>${x.por_que ? `<div class="small muted">${esc(x.por_que)}</div>` : ""}
-          ${x.en_sugerencias ? '<span class="small muted">✓ En Sugerencias</span>' : `<button class="btn" data-idea2="${i}">🧠 Pasar a Sugerencias</button>`}</div>`).join("")}
-        <button class="btn pri" id="todasSug" style="margin-top:6px">🧠 Pasar todas a Sugerencias</button></div>` : ""}
+          ${x.en_sugerencias ? '<span class="small muted">✓ En la reserva</span>' : `<button class="btn" data-idea2="${i}">🧠 Pasar a la reserva</button>`}</div>`).join("")}
+        <button class="btn pri" id="todasSug" style="margin-top:6px">🧠 Pasar todas a la reserva</button></div>` : ""}
       ${P.estilo ? `<div class="card"><h2>🎨 Estilo de edición</h2><div class="small">${esc(P.estilo.resumen || "")}</div>
           <button class="btn" id="mkEstilo" style="margin-top:10px">🎨 Crear un estilo con esto</button></div>` : ""}
       ${(P.no_copiar || []).length ? `<div class="card"><h2>🚫 Lo que no conviene copiar</h2><ul class="small">${P.no_copiar.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : ""}
@@ -1160,8 +1136,8 @@ async function renderReferente(rid) {
     await api(`/api/referente/${rid}/a-calendario`, { method: "POST", body: { dia, formato: P.formatos[i].nombre } });
     toast(`Listo: los ${dia} el formato fijo es «${P.formatos[i].nombre}»`);
   });
-  document.querySelectorAll("[data-idea2]").forEach(b => b.onclick = async () => { await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: { ideas: [+b.dataset.idea2] } }); toast("Agregada a Ideas"); renderReferente(rid); });
-  if ($("#todasSug")) $("#todasSug").onclick = async () => { const r = await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a Ideas`); renderReferente(rid); };
+  document.querySelectorAll("[data-idea2]").forEach(b => b.onclick = async () => { await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: { ideas: [+b.dataset.idea2] } }); toast("Agregada a la reserva"); renderReferente(rid); });
+  if ($("#todasSug")) $("#todasSug").onclick = async () => { const r = await api(`/api/referente/${rid}/a-sugerencias`, { method: "POST", body: {} }); toast(`${r.n} ideas agregadas a la reserva`); renderReferente(rid); };
   if ($("#mkEstilo")) $("#mkEstilo").onclick = async () => { const r = await api(`/api/referente/${rid}/crear-estilo`, { method: "POST", body: {} });
     location.hash = "#/estilos/" + r.estilo; setTimeout(() => avisarClaude("Estilo creado. Avisale a Claude para que lo analice"), 700); };
 }
@@ -1545,6 +1521,7 @@ async function route() {
     else if (h[0] === "referentes") await views.referentes(h[1], "rubro");
     else if (h[0] === "marketing") await views.referentes(h[1], "experto");
     else if (h[0] === "produccion" || h[0] === "trabajos") await views.trabajos();
+    else if (h[0] === "sugerencias") { location.hash = "#/calendario"; return; }
     else if (views[h[0]]) await views[h[0]]();
     else await views.calendario();
   } catch (e) { $("#view").innerHTML = `<div class="card empty"><b>No se pudo abrir</b>${esc(e.message)}<br><br><a class="btn" href="#/">Volver</a></div>`; }

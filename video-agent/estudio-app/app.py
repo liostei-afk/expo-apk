@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.04"
+VERSION = "2026.12.04b"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -235,6 +235,18 @@ def calendar_data():
             pz["trabajo_estado"] = ESTADOS.get(est, (est, ""))[0]
     return {"config": read_json(c / "config.json", {}), "piezas": data.get("piezas", []),
             "momentos": data.get("momentos", []), "pedido": read_json(c / "estado.json", {})}
+
+
+def pedir_reserva():
+    """Si quedan menos de 2 ideas de reserva (plan B de la semana), se las pide a Claude junto con lo demás."""
+    sd = ROOT / "sugerencias"
+    sd.mkdir(exist_ok=True)
+    est = read_json(sd / "estado.json", {})
+    if est.get("estado") == "pendiente":
+        return
+    items = read_json(sd / "sugerencias.json", {}).get("sugerencias", [])
+    if sum(1 for x in items if not x.get("usada") and not x.get("descartada") and not x.get("en_calendario")) < 2:
+        write_json(sd / "estado.json", {"estado": "pendiente", "pedido": "Ideas de reserva (plan B de la semana)", "actualizado": now()})
 
 
 def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", evento="Creado", extra=None):
@@ -610,8 +622,9 @@ def write_cola():
     sg = read_json(ROOT / "sugerencias" / "estado.json", {})
     if sg.get("estado") == "pendiente":
         n += 1
-        lines += [f"## {n}. Sugerencias de contenido — `sugerencias/`",
-                  "- Proponer qué reels conviene hacer ahora (sugerencias.json) según `references/agente-marketing.md`. "
+        lines += [f"## {n}. Ideas de reserva (plan B de la semana) — `sugerencias/`",
+                  "- Dejar 3 ideas rápidas de reserva en sugerencias.json según `references/agente-marketing.md` "
+                  "(la app muestra una por vez debajo de la semana: «¿te sobra tiempo o no se pudo filmar lo de hoy?»). "
                   "Dejar `sugerencias/estado.json` en `listo`."]
         if sg.get("pedido"):
             lines.append(f"- Pedido del operador: «{sg['pedido']}»")
@@ -1142,6 +1155,7 @@ class Handler(BaseHTTPRequestHandler):
         if p == "/api/calendario/pedir":
             write_json(ROOT / "calendario" / "estado.json", {"estado": "pendiente", "mes": data.get("mes", ""),
                                                              "pedido": (data.get("texto") or "").strip(), "actualizado": now()})
+            pedir_reserva()
             write_cola()
             return self.send_json({"ok": True})
 
@@ -1233,6 +1247,16 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 tid = new_job_from_idea(it, pf, evento=f"Creado desde una sugerencia: «{it.get('titulo', '')}»")
             it["usada"] = tid
+            if data.get("fecha") and not it.get("en_calendario"):  # plan B: queda anotado en el día
+                c = ROOT / "calendario"
+                pzs = read_json(c / "piezas.json", {"piezas": [], "momentos": []})
+                pz = {"id": f"p{datetime.now():%Y%m%d%H%M%S%f}"[:20], "fecha": data["fecha"], "estado": "en_produccion",
+                      "formato": "reel", "canales": ["instagram", "tiktok"], "creada": now(), "trabajo_id": tid, "reserva": True,
+                      **{k: it.get(k) for k in ("titulo", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
+                      "notas": it.get("por_que_ahora", "")}
+                pzs.setdefault("piezas", []).append(pz)
+                it["en_calendario"] = pz["id"]
+                write_json(c / "piezas.json", pzs)
             write_json(sd / "sugerencias.json", sg)
             write_cola()
             return self.send_json({"id": tid})
