@@ -36,6 +36,9 @@ Si piden analizar cuentas de referentes (muebles y deco, o marketing digital) ("
 ## Tendencias: que nada quede viejo
 **Antes de proponer ideas, escribir un guion, armar el calendario, sugerir contenido o editar, leé `tendencias/vigentes.md` si existe**: son las reglas vigentes que salen de investigar redes y competencia, y mandan sobre las guías base (nunca sobre las reglas de marca). Para investigar tendencias o aplicar cambios aprobados, seguí `references/tendencias.md`. **Modo volumen** (decisión del dueño): la mayoría de los videos son rápidos y se editan directo; seguí `references/modo-volumen.md` (piso de calidad, 2 versiones con distinto gancho, formatos de 15 minutos). Para estrategia de volumen, multiplataforma y embudo, tené en cuenta `references/metodo-fran-castro.md` y `references/metodo-alvaro-voltra.md` (referente elegido por el dueño), adaptado a la capacidad real del equipo.
 
+## Carruseles, fotos e historias
+No todo es video: si la pieza es `carrusel`, `post` (foto) o `historia`, seguí `references/carrusel.md` (se arma con fotos y `scripts/carrusel.py`, no se filma). Al planificar, nunca le pidas "filmar" algo que es un carrusel.
+
 ## Modo app (App Sundesign, antes "Estudio de Reels")
 Si la carpeta conectada tiene **`COLA.md`** y `trabajos/` (la arma la app de escritorio "Estudio de Reels"), seguí **`references/protocolo-app.md`**: procesá la cola en orden, trabajá dentro de cada `trabajos/<id>/salida/`, usá el estilo elegido en `estilos/<id>/estilo.md` y comunicate con el operador solo a través de `estado.json`, `caption.md` y `resumen.md`. Ese protocolo manda sobre las carpetas descriptas abajo.
 

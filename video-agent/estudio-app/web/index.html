@@ -94,6 +94,9 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .lista .li { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .lista .li .t { flex: 1; min-width: 0; font-family: "Oswald"; font-size: 16px; } .lista .li .btn { padding: 7px 12px; }
 .big1 { background: var(--yellow-soft); border-radius: 12px; padding: 12px 14px; font-size: 17px; line-height: 1.35; margin-top: 8px; }
+.placas { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-top: 8px; }
+.placas a { position: relative; display: block; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); }
+.placas img { width: 100%; display: block; } .placas span { position: absolute; top: 6px; left: 6px; background: var(--ink); color: #fff; border-radius: 10px; font-size: 12px; padding: 1px 8px; }
 .resumen { font-size: 16px; line-height: 1.5; margin: 0 0 10px; max-width: 62ch; }
 .resumen.falta { font-size: 14px; color: var(--ink-2); background: var(--gray-soft); border-radius: 10px; padding: 10px 12px; }
 .big1 .k, .k { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink-3); margin-bottom: 2px; }
@@ -460,7 +463,8 @@ const views = {
         <div class="opciones" style="margin-top:12px">
           <button class="opc rec" data-t="rapido"><b>⚡ Video rápido</b><span>Lo filmaste con el celu. Claude lo edita directo, sin aprobar nada.</span></button>
           <button class="opc" data-t="video"><b>🎬 Video cuidado</b><span>Con guion y storyboard. Para lanzamientos o anuncios.</span></button>
-          <button class="opc" disabled><b>🖼️ Imagen o carrusel</b><span>Próximamente.</span></button>
+          <button class="opc" data-t="carrusel"><b>🖼️ Carrusel</b><span>Varias placas con fotos y texto. Claude las arma; podés usar fotos que ya tenés.</span></button>
+          <button class="opc" data-t="post"><b>📷 Foto para el feed</b><span>Una imagen con texto y el estilo de la marca.</span></button>
         </div>
         <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn ghost" id="cx">Cancelar</button></div></div>`;
       document.body.appendChild(m);
@@ -469,7 +473,7 @@ const views = {
       m.querySelectorAll("[data-t]").forEach(b => b.onclick = async () => {
         const titulo = $("#nTit", m).value.trim();
         if (!titulo) { toast("Escribí de qué se trata", true); $("#nTit", m).focus(); return; }
-        const r = await api("/api/trabajo", { method: "POST", body: { titulo, rapido: b.dataset.t === "rapido" } });
+        const t = b.dataset.t, r = await api("/api/trabajo", { method: "POST", body: { titulo, rapido: t !== "video", pieza: t === "carrusel" || t === "post" ? t : "reel" } });
         m.remove(); location.hash = "#/trabajo/" + r.id;
       });
     };
@@ -500,7 +504,7 @@ const views = {
               <textarea id="guion" rows="3" placeholder="No hace falta: Claude escucha el video. Solo si querés marcar algo (ej: «el precio que dije está mal»).">${esc(j.guion)}</textarea></div>
           </section></div>
           <details class="card" id="pedido">
-            <summary><b>⚙️ Opciones del video</b> <span class="muted small">· no hace falta tocar nada: Claude decide según el estilo de la marca</span></summary>
+            <summary><b>⚙️ Opciones</b> <span class="muted small">· no hace falta tocar nada: Claude decide según el estilo de la marca</span></summary>
             <div style="margin-top:14px"></div>
             <div class="prodpick"><label class="f">📦 Producto del catálogo</label>
               <div class="row" style="flex-wrap:nowrap"><select id="prodSel"><option value="">— Ninguno / otro (escribilo abajo) —</option>${(S.inicio.productos || []).map(x => `<option value="${x.id}" ${p.producto_id === x.id ? "selected" : ""}>${esc(x.nombre)}${x.nuevo ? " · NUEVO" : ""}</option>`).join("")}</select>
@@ -775,6 +779,26 @@ const views = {
   },
 };
 
+const PIEZA = {
+  reel: { ic: "⚡", nombre: "Video rápido", paso1: "Filmalo con el celu", hint: "Una o dos tomas, sin buscar la perfección: que se vea bien el mueble y se escuche claro. No hace falta guion.",
+    paso2: "Subí acá lo que filmaste", drop: "Arrastrá acá los videos y las fotos", paso3: "Lo edita directo y te deja 2 versiones con distinto gancho para que elijas.",
+    primero: "Lo primero que se ve y se dice", como: "Cómo filmarlo", boton: "⚡ Ya lo filmé: cargarlo", obligatorio: true,
+    steps: ["📱 Filmar y subir", "🤖 Claude edita", "👀 Revisar", "📤 Publicar"], listo: "Video listo para revisar" },
+  carrusel: { ic: "🖼️", nombre: "Carrusel", paso1: "Conseguí las fotos", hint: "Fotos con buena luz: el mueble entero y algún detalle. Si no sacás fotos nuevas, no pasa nada: Claude usa las fotos del producto que ya están en la app.",
+    paso2: "Subí acá las fotos (opcional)", drop: "Arrastrá acá las fotos", paso3: "Arma las placas con el estilo de la marca (portada, una por idea y cierre), listas para subir.",
+    primero: "La portada", como: "Cómo armarlo", boton: "🖼️ Armar el carrusel", obligatorio: false,
+    steps: ["📷 Fotos", "🤖 Claude arma las placas", "👀 Revisar", "📤 Publicar"], listo: "Carrusel listo para revisar" },
+  post: { ic: "📷", nombre: "Foto para el feed", paso1: "Sacá la foto", hint: "Con buena luz y el mueble entero. Si no sacás una nueva, Claude usa una foto del producto que ya está en la app.",
+    paso2: "Subí acá la foto (opcional)", drop: "Arrastrá acá la foto", paso3: "Le pone el texto y el estilo de la marca, lista para subir.",
+    primero: "El texto de la imagen", como: "Cómo hacerla", boton: "📷 Armar la foto", obligatorio: false,
+    steps: ["📷 Foto", "🤖 Claude la arma", "👀 Revisar", "📤 Publicar"], listo: "Foto lista para revisar" },
+  historia: { ic: "📱", nombre: "Historia", paso1: "Sacá la foto o un video corto", hint: "Vertical, con el celu. Algo del día: el showroom, la fábrica, un mueble que llegó.",
+    paso2: "Subí acá la foto o el video", drop: "Arrastrá acá la foto o el video", paso3: "La arma en formato historia con el estilo de la marca.",
+    primero: "Lo que dice la historia", como: "Cómo hacerla", boton: "📱 Ya la tengo: cargarla", obligatorio: true,
+    steps: ["📱 Foto o video", "🤖 Claude la arma", "👀 Revisar", "📤 Publicar"], listo: "Historia lista para revisar" },
+};
+const piezaKey = x => PIEZA[x] ? x : "reel";
+const piezaDe = j => PIEZA[piezaKey(j.pedido.pieza || (j.pedido.idea_elegida || {}).formato)];
 function ymd(dt) { return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}-${String(dt.getDate()).padStart(2, "0")}`; }
 function lunesDe(dt) { const d = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate()); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
 function calSemana(C) {
@@ -808,7 +832,7 @@ function calSemana(C) {
         <div class="wd"><b>${nom[k]}</b> <span>${d.getDate()}</span>${f === today ? '<em>HOY</em>' : ""}</div>
         ${moms.map(m => `<div class="mom" title="${esc(m.nota || "")}">${esc(m.nombre)}</div>`).join("")}
         ${pzs.map(x => `<div class="wpz ${x.estado === "publicado" ? "done" : ""}" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">
-          <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo || "(sin título)")}</div>
+          <div class="t">${x.formato && x.formato !== "reel" && PIEZA[x.formato] ? PIEZA[x.formato].ic + " " : x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo || "(sin título)")}</div>
           <div class="s">${esc(stTxt[x.estado] || "💡 Idea")}${x.hora ? " · " + esc(x.hora) : ""}</div></div>`).join("")}
         ${toca}<button class="wadd" data-add="${f}" title="Agregar a mano una idea para este día">＋ Agregar idea</button></div>`; }).join("")}</div>
     <p class="small muted" style="margin-top:12px">Tocá una publicación para ver el gancho y cómo filmarla. ⚡ = rápida (celu, 15 minutos).</p>
@@ -945,11 +969,11 @@ function openPieza(pz) {
     <h2 style="font-size:24px;margin:6px 0 12px">${pz.produccion === "rapida" ? "⚡ " : ""}${esc(pz.titulo || "(sin título)")}</h2>
     ${pz.resumen ? `<div class="resumen"><div class="k">De qué se trata</div>${esc(pz.resumen)}</div>`
       : `<div class="resumen falta">📝 Claude todavía no escribió de qué se trata esta pieza. Ya quedó en su lista: <a href="#" onclick="event.preventDefault();avisarClaude()">avisale</a> y en unos minutos aparece acá.</div>`}
-    ${pz.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(pz.gancho)}</div>` : ""}
-    ${pz.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(pz.como_filmar)}</div>` : ""}
+    ${pz.gancho ? `<div class="big1"><div class="k">${PIEZA[piezaKey(pz.formato)].primero}</div>${esc(pz.gancho)}</div>` : ""}
+    ${pz.como_filmar ? `<div class="big1"><div class="k">${PIEZA[piezaKey(pz.formato)].como}</div>${esc(pz.como_filmar)}</div>` : ""}
     ${pz.producto ? `<div class="small" style="margin-top:8px">📦 ${esc(pz.producto)}</div>` : ""}
     <div class="row" style="margin-top:18px">
-      ${pz.trabajo_id ? `<a class="btn pri big" href="#/trabajo/${esc(pz.trabajo_id)}">🎬 Ver en producción</a>` : `<button class="btn pri big" id="sVid">${pz.produccion === "rapida" ? "⚡ Ya lo filmé: cargarlo" : "🎬 Empezar"}</button>`}
+      ${pz.trabajo_id ? `<a class="btn pri big" href="#/trabajo/${esc(pz.trabajo_id)}">🎬 Ver en producción</a>` : `<button class="btn pri big" id="sVid">${pz.formato && pz.formato !== "reel" && PIEZA[pz.formato] ? PIEZA[pz.formato].boton : pz.produccion === "rapida" ? "⚡ Ya lo filmé: cargarlo" : "🎬 Empezar"}</button>`}
       ${pz.estado !== "publicado" ? `<button class="btn" id="sPub">📤 Ya se publicó</button>` : ""}
       ${!pz.trabajo_id ? `<button class="btn" id="sSimple" title="Pedirle a Claude que la cambie por algo más fácil de filmar">🔄 Pedir una más simple</button>` : ""}
       <span class="sp" style="flex:1"></span><button class="btn ghost" id="sEd">✏️ Editar</button><button class="btn ghost" id="sCx">Cerrar</button></div></div>`;
@@ -960,7 +984,7 @@ function openPieza(pz) {
   if ($("#sPub", m)) $("#sPub", m).onclick = async () => { await api("/api/calendario/pieza", { method: "POST", body: { pieza: { ...pz, estado: "publicado" } } }); m.remove(); toast("¡Bien! Marcado como publicado"); views.calendario(); };
   if ($("#sVid", m)) $("#sVid", m).onclick = async () => { const r = await api(`/api/calendario/pieza/${pz.id}/video`, { method: "POST", body: {} }); m.remove();
     location.hash = "#/trabajo/" + r.id;
-    if (pz.produccion === "rapida") toast("⚡ Cargá lo que filmaste y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700); };
+    if (pz.produccion === "rapida" || (pz.formato && pz.formato !== "reel")) toast("Seguí los 3 pasos de la pantalla"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700); };
   if ($("#sSimple", m)) $("#sSimple", m).onclick = async () => {
     await api("/api/sugerencias/pedir", { method: "POST", body: { texto: `Para el ${pz.fecha || ""}: cambiá «${pz.titulo || ""}» por algo más simple y rápido de filmar (⚡), mismo pilar si se puede.` } });
     m.remove(); toast("Pedido. Avisale a Claude para que la cambie"); avisarClaude("Pedí una idea más simple para el " + (pz.fecha || ""));
@@ -1309,7 +1333,7 @@ function renderJobDynamic() {
     $("#steps").querySelectorAll("[data-vpaso]").forEach(el => el.onclick = () => verPasoAnterior(j, +el.dataset.vpaso));
   } else if (j.pedido.rapido) {
     const cur = { borrador: 0, bloqueado: 0, pendiente: 1, aprobado: 1, editando: 1, correccion: 1, listo: 2, publicado: 3, archivado: 3 }[j.estado] ?? 0;
-    $("#steps").innerHTML = ["📱 Filmar y subir", "🤖 Claude edita", "👀 Revisar", "📤 Publicar"].map((n, i) =>
+    $("#steps").innerHTML = piezaDe(j).steps.map((n, i) =>
       `<div class="${i < cur ? "done" : i === cur ? "now" : ""}"><i>${i < cur ? "✓" : i + 1}</i>${n}</div>`).join("");
   } else {
     const cur = STEP_OF[j.estado] ?? 0;
@@ -1333,9 +1357,9 @@ function renderJobDynamic() {
   $("#guionField").hidden = !!j.pedido.rapido;
   if (rapidoBorrador && $("#dropSlot")) {    // video rápido: se sube directo en la tarjeta de arriba
     $("#dropSlot").appendChild($("#material"));
-    $("#material").classList.add("embebido"); $("#matTit").textContent = "2. Subí acá lo que filmaste";
+    $("#material").classList.add("embebido"); $("#matTit").textContent = "2. " + piezaDe(j).paso2; $("#drop b").textContent = piezaDe(j).drop;
     $("#material").hidden = false;
-  } else { $("#material").classList.remove("embebido"); $("#matTit").textContent = "📱 Lo que filmaste"; }
+  } else { $("#material").classList.remove("embebido"); $("#matTit").textContent = "📱 Material"; $("#drop b").textContent = "Arrastrá acá los videos y las fotos"; }
   bindAction(j);
 }
 
@@ -1374,21 +1398,22 @@ function verPasoAnterior(j, i) {
 
 function actionHTML(j) {
   const sb = j.storyboards, vids = j.videos, T = j.textos;
-  const send = `<div class="row" style="margin-top:12px"><button class="btn pri big" id="enviar" ${j.brutos.length ? "" : "disabled"}>🚀 Enviar a Claude</button>
-    <span class="small muted">${j.brutos.length ? "¡Listo! Envialo." : "Primero subí al menos un video o foto."}</span></div>`;
+  const oblig = !j.pedido.rapido || piezaDe(j).obligatorio;
+  const send = `<div class="row" style="margin-top:12px"><button class="btn pri big" id="enviar" ${j.brutos.length || !oblig ? "" : "disabled"}>🚀 Enviar a Claude</button>
+    <span class="small muted">${j.brutos.length || !oblig ? "¡Listo! Envialo." : "Primero subí al menos un archivo."}</span></div>`;
   switch (j.estado) {
     case "borrador":
       if (j.pedido.rapido) {
-        const it = j.pedido.idea_elegida || {};
-        return `<h2>⚡ Video rápido</h2>
+        const it = j.pedido.idea_elegida || {}, P = piezaDe(j);
+        return `<h2>${P.ic} ${P.nombre}</h2>
           ${it.resumen ? `<div class="resumen"><div class="k">De qué se trata</div>${esc(it.resumen)}</div>` : ""}
-          <h3 style="margin-top:14px">1. Filmalo con el celu</h3>
-          ${it.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(it.gancho)}</div>` : ""}
-          ${it.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(it.como_filmar)}</div>` : ""}
-          <p class="small muted" style="margin:8px 0 0">Una o dos tomas, sin buscar la perfección: que se vea bien el mueble y se escuche claro. No hace falta guion.</p>
+          <h3 style="margin-top:14px">1. ${P.paso1}</h3>
+          ${it.gancho ? `<div class="big1"><div class="k">${P.primero}</div>${esc(it.gancho)}</div>` : ""}
+          ${it.como_filmar ? `<div class="big1"><div class="k">${P.como}</div>${esc(it.como_filmar)}</div>` : ""}
+          <p class="small muted" style="margin:8px 0 0">${P.hint}</p>
           <div id="dropSlot" style="margin-top:16px"></div>
           <h3 style="margin-top:16px">3. Enviáselo a Claude</h3>
-          <p class="small muted" style="margin:0">Lo edita directo y te deja 2 versiones con distinto gancho para que elijas.</p>${send}`;
+          <p class="small muted" style="margin:0">${P.paso3}</p>${send}`;
       }
       if (j.pedido.flujo === "material" || j.brutos.length)
         return `<h2>Subí lo que filmaste</h2><p class="small muted">Cuando esté todo, enviáselo a Claude. Después vas a poder aprobar un storyboard antes de que edite.</p>${send}
@@ -1430,6 +1455,7 @@ function actionHTML(j) {
         <div class="field" style="margin-top:14px"><label class="f">¿Querés cambiar algo?</label><textarea id="cambiosTxt" placeholder="Ej: el título del principio más corto; en el plano 3 usá la toma de la tela."></textarea></div>
         <button class="btn" id="cambios">Pedir cambios</button>`;
     case "listo": case "publicado": case "archivado":
+      if (!j.videos.length && placasDe(j).length) return `<h2>${j.estado === "listo" ? piezaDe(j).listo : esc(j.estado_txt)}</h2>${galeriaHTML(j)}`;
       return `<h2>${j.estado === "listo" ? "Video listo para revisar" : esc(j.estado_txt)}</h2>${playerHTML(j)}`;
   }
   return "";
@@ -1493,6 +1519,26 @@ function controlHTML(j) {
     <div class="field" style="margin-top:12px"><label class="f">Comentario (opcional)</label><textarea id="controlTxt" rows="2" placeholder="Ej: la toma 3 la volvemos a filmar el lunes."></textarea></div>`;
 }
 
+function placasDe(j) {   // imágenes finales: <algo>_v1_01.png … agrupadas por versión
+  const out = {};
+  (j.imagenes || []).forEach(f => { const m = f.nombre.match(/_v(\d+)(?:_(\d+))?\.(png|jpe?g)$/i); if (m) (out[m[1]] ||= []).push(f); });
+  return Object.keys(out).sort((a, b) => a - b).map(v => ({ v, fotos: out[v].sort((a, b) => a.nombre.localeCompare(b.nombre)) }));
+}
+function galeriaHTML(j) {
+  const vs = placasDe(j), cur = vs.find(x => "v" + x.v === S.ver) || vs.at(-1), T = j.textos;
+  return `${vs.length > 1 ? `<div class="vers" style="margin:8px 0">${vs.map(x => `<button data-verp="v${x.v}" class="${x === cur ? "on" : ""}">V${x.v}</button>`).join("")}</div>` : ""}
+    <div class="placas">${cur.fotos.map((f, k) => `<a href="${file(f.ruta)}?${f.fecha}" target="_blank" title="Ver grande"><img src="${file(f.ruta)}?${f.fecha}" alt=""><span>${k + 1}</span></a>`).join("")}</div>
+    <div class="row" style="margin-top:12px"><button class="btn pri" onclick="api('/api/abrir-carpeta',{method:'POST',body:{trabajo:'${j.id}',salida:1}})">📂 Abrir la carpeta con las imágenes</button>
+      <span class="small muted">Subilas en este orden a Instagram.</span></div>
+    ${T["caption.md"] ? `<div style="margin-top:14px"><h3>Texto para la publicación</h3><div class="caption" id="cap">${esc(T["caption.md"])}</div>
+      <button class="btn" style="margin-top:8px" onclick="copy($('#cap').textContent)">📋 Copiar texto</button></div>` : ""}
+    ${T["resumen.md"] ? `<details style="margin-top:12px"><summary>Qué hizo Claude</summary><div class="md">${md(T["resumen.md"])}</div></details>` : ""}
+    ${j.estado === "listo" ? `<div style="margin-top:14px"><h3>¿Hay que corregir algo?</h3>
+      <textarea id="corrP" placeholder="Ej: en la placa 2 cambiá el título; usá otra foto en la portada."></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn dark" id="corregirP">Pedir corrección (nueva versión)</button></div>
+      <div class="row" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px"><button class="btn ok" id="publicado">✓ Ya lo publiqué</button><button class="btn ghost" id="archivar">Archivar</button></div></div>`
+    : `<div class="row" style="margin-top:12px"><button class="btn ghost" id="reabrir">Reabrir</button></div>`}`;
+}
 function playerHTML(j) {
   const vids = j.videos; if (!vids.length) return `<p class="muted">Todavía no hay videos.</p>`;
   const v = vids.find(x => x.nombre === S.ver) || vids[vids.length - 1];
@@ -1582,6 +1628,8 @@ function bindAction(j) {
   });
   on("#corregir", () => !$("#corr").value.trim() ? toast("Escribí qué querés corregir.", true) : act("correccion", { texto: $("#corr").value, version: (S.job.videos.find(x => x.nombre === S.ver) || S.job.videos.at(-1)).nombre }).then(thenNotify("Corrección pedida. Avisale a Claude")));
   document.querySelectorAll("[data-ver]").forEach(b => b.onclick = () => { S.ver = b.dataset.ver; renderJobDynamic(); });
+  document.querySelectorAll("[data-verp]").forEach(b => b.onclick = () => { S.ver = b.dataset.verp; renderJobDynamic(); });
+  on("#corregirP", () => !$("#corrP").value.trim() ? toast("Escribí qué querés corregir.", true) : act("correccion", { texto: $("#corrP").value, version: "placas " + (S.ver || "v" + (placasDe(S.job).at(-1) || {}).v) }).then(thenNotify("Corrección pedida. Avisale a Claude")));
 }
 
 async function refreshJob(force = false) {

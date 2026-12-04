@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.04d"
+VERSION = "2026.12.04e"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -55,7 +55,7 @@ ESTADOS = {
     "storyboard_listo": ("Storyboard para aprobar", "operador"),
     "aprobado": ("Esperando a Claude: edición", "claude"),
     "editando": ("Claude está editando", "claude"),
-    "listo": ("Video listo para revisar", "operador"),
+    "listo": ("Listo para revisar", "operador"),
     "correccion": ("Esperando a Claude: corrección", "claude"),
     "bloqueado": ("Claude necesita una respuesta", "operador"),
     "publicado": ("Publicado", "nadie"),
@@ -249,6 +249,9 @@ def pedir_reserva():
         write_json(sd / "estado.json", {"estado": "pendiente", "pedido": "Ideas de reserva (plan B de la semana)", "actualizado": now()})
 
 
+PIEZAS = ("reel", "carrusel", "post", "historia")   # reel = video; carrusel/post/historia = placas de imagen
+
+
 def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", evento="Creado", extra=None):
     jid = f"{datetime.now():%Y%m%d-%H%M}-{slug(it.get('titulo', 'video'), 30)}"
     jd = ROOT / "trabajos" / jid
@@ -265,6 +268,7 @@ def new_job_from_idea(it, pf=None, flujo="completo", estado="guion_pendiente", e
                                     "objetivo": it.get("objetivo", "Que escriban por WhatsApp"), "estilo": default,
                                     "duracion": it.get("duracion", 30), "plataformas": ["instagram", "tiktok"],
                                     "formula": it.get("formula", ""), "flujo": flujo, "idea_elegida": it, "creado": now(),
+                                    "pieza": it.get("formato") if it.get("formato") in PIEZAS else "reel",
                                     **(extra or {})})
     write_json(jd / "estado.json", {"estado": estado, "actualizado": now(),
                                     "historial": [{"fecha": now(), "quien": "operador", "evento": evento}]})
@@ -561,7 +565,11 @@ def write_cola():
                               "y generar plan_rodaje.html con shotlist.py. Dejar en `plan_listo`.",
             "control_pendiente": "Revisar el material filmado contra el plan de rodaje y escribir "
                                  "preproduccion/control_material.md (toma por toma: OK o repetir y por qué). Dejar en `control_listo`.",
-            "pendiente": ("**VIDEO RÁPIDO** (modo volumen): sin storyboard ni aprobación. Editá directo según "
+            "pendiente": ("**%s** (no es un video): armá las placas según references/carrusel.md con scripts/carrusel.py "
+                          "(fotos de `brutos/` o, si no hay, de la ficha del producto), caption.md y resumen.md. Dejar en `listo`."
+                          % {"carrusel": "CARRUSEL", "post": "FOTO PARA EL FEED", "historia": "HISTORIA"}[ped.get("pieza")])
+                         if ped.get("pieza") in ("carrusel", "post", "historia") else
+                         ("**VIDEO RÁPIDO** (modo volumen): sin storyboard ni aprobación. Editá directo según "
                           "references/modo-volumen.md (limpieza, gancho en texto, subtítulos, cierre), sacá 2 variantes de gancho "
                           "(_v1 y _v2), verify_reel, caption.md y resumen.md. Dejar en `listo`.") if ped.get("rapido") else
                          ("Hacer guion propuesto + storyboard (y antes/después si hay color). "
@@ -883,6 +891,7 @@ class Handler(BaseHTTPRequestHandler):
             default = read_json(ROOT / "estilos" / "estilos.json", {}).get("predeterminado", "")
             write_json(d / "pedido.json", {"titulo": titulo, "estilo": default, "plataformas": ["instagram", "tiktok"],
                                            "duracion": 20 if rapido else 30, "creado": now(),
+                                           "pieza": data.get("pieza") if data.get("pieza") in PIEZAS else "reel",
                                            **({"rapido": True, "directo": True, "flujo": "material"} if rapido else {})})
             write_json(d / "estado.json", {"estado": "borrador", "actualizado": now(),
                                            "historial": [{"fecha": now(), "quien": "operador", "evento": "Creado"}]})
@@ -934,7 +943,7 @@ class Handler(BaseHTTPRequestHandler):
                 code2, ev = pre_actions[acc]
                 set_job_state(d, code2, ev, texto)
             elif acc == "enviar":
-                if not list_files(d / "brutos"):
+                if not list_files(d / "brutos") and read_json(d / "pedido.json", {}).get("pieza", "reel") == "reel":
                     return self.fail("Cargá al menos un video o foto antes de enviar.")
                 set_job_state(d, "pendiente", "Enviado a Claude", texto)
             elif acc == "aprobar":
@@ -1221,10 +1230,10 @@ class Handler(BaseHTTPRequestHandler):
             it = {k: pz.get(k) for k in ("titulo", "resumen", "gancho", "formato", "formula", "producto_id", "producto", "objetivo", "duracion", "pilar", "produccion")}
             it["por_que_ahora"] = pz.get("notas", "")
             it["fecha_publicacion"] = pz.get("fecha", "")
-            if pz.get("produccion") == "rapida":
+            if pz.get("produccion") == "rapida" or pz.get("formato") in ("carrusel", "post", "historia"):
                 it["como_filmar"] = pz.get("como_filmar", "")
                 tid = new_job_from_idea(it, pf, flujo="material", estado="borrador",
-                                        evento=f"Video rápido desde el calendario ({pz.get('fecha', 'sin fecha')})",
+                                        evento=f"Creado desde el calendario ({pz.get('fecha', 'sin fecha')})",
                                         extra={"rapido": True, "directo": True, "duracion": it.get("duracion") or 20})
             else:
                 tid = new_job_from_idea(it, pf, evento=f"Creado desde el calendario ({pz.get('fecha', 'sin fecha')})")
