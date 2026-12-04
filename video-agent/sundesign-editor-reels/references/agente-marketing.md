@@ -31,6 +31,7 @@ La app **ya no tiene una sección de sugerencias**: lo que hay que publicar est�
 - Que sirvan cualquier día (no atadas a una fecha que vence pronto); si una es por una fecha cercana, decilo en el título.
 - Textos cortos y concretos, para leer de un vistazo:
   - `titulo`: máx. 8 palabras.
+  - `resumen`: **siempre**, 4 o 5 renglones en lenguaje llano: de qué se trata, qué se ve y por qué sirve (la app lo muestra primero).
   - `gancho`: una frase, lo que se ve y se dice en el primer segundo.
   - `como_filmar`: una línea con la acción concreta ("celu fijo, abrir el sofá en una toma").
   - `por_que_ahora`: una frase.
@@ -41,6 +42,7 @@ La app **ya no tiene una sección de sugerencias**: lo que hay que publicar est�
 ```json
 {"sugerencias": [
   {"titulo": "El sofá cama que entra por cualquier puerta",
+   "resumen": "Mostramos el sofá frente a la puerta de un departamento, le sacamos los brazos y entra sin problema. Es la duda que más frena a los que viven en departamentos chicos. Cerramos invitando a escribir por WhatsApp con la medida de su puerta.",
    "producto_id": "sofa-cama-milan", "producto": "Sofá cama Milán",
    "formato": "Problema → solución", "formula": "PAS", "prioridad": "alta",
    "por_que_ahora": "Es el lanzamiento y la duda n.º 1 de los que viven en departamento.",

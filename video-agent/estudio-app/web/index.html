@@ -94,6 +94,8 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .lista .li { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
 .lista .li .t { flex: 1; min-width: 0; font-family: "Oswald"; font-size: 16px; } .lista .li .btn { padding: 7px 12px; }
 .big1 { background: var(--yellow-soft); border-radius: 12px; padding: 12px 14px; font-size: 17px; line-height: 1.35; margin-top: 8px; }
+.resumen { font-size: 16px; line-height: 1.5; margin: 0 0 10px; max-width: 62ch; }
+.resumen.falta { font-size: 14px; color: var(--ink-2); background: var(--gray-soft); border-radius: 10px; padding: 10px 12px; }
 .big1 .k, .k { font-size: 11px; text-transform: uppercase; letter-spacing: .8px; color: var(--ink-3); margin-bottom: 2px; }
 .opc { text-align: left; border: 1px solid var(--line); background: #fff; border-radius: 12px; padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
 .opc b { font-family: "Oswald"; font-size: 17px; font-weight: 600; } .opc span { font-size: 13px; color: var(--ink-3); }
@@ -151,7 +153,7 @@ kbd { display: inline-block; border: 1px solid #cfcabd; border-bottom-width: 3px
 .wpz:hover { background: var(--yellow-soft); } .wpz.done { opacity: .65; }
 .wpz .t { font-family: "Oswald"; font-size: 15.5px; font-weight: 500; line-height: 1.2; } .wpz .s { font-size: 12px; color: var(--ink-3); margin-top: 3px; }
 .toca { font-size: 13px; color: var(--ink-3); border: 1px dashed var(--line); border-radius: 10px; padding: 8px; text-align: center; }
-.wadd { margin-top: auto; border: 1px dashed var(--line); background: none; border-radius: 10px; color: var(--ink-3); cursor: pointer; font-size: 18px; padding: 4px; }
+.wadd { margin-top: auto; border: 1px dashed var(--line); background: none; border-radius: 10px; color: var(--ink-3); cursor: pointer; font-size: 12.5px; padding: 6px 4px; }
 .wadd:hover { background: var(--gray-soft); }
 @media (max-width: 1100px) { .week { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); } .wday { min-height: 150px; } }
 .modal .box.wide { max-width: 760px; max-height: 90vh; overflow: auto; }
@@ -251,16 +253,15 @@ ol.help li { margin-bottom: 10px; line-height: 1.5; }
   <aside class="side">
     <div class="brand"><img src="/web/logo.png" alt=""><div><b>APP<br>SUNDESIGN</b><small>Central de marketing</small></div></div>
     <nav class="nav">
-      <a href="#/calendario" data-nav="calendario">📅 Esta semana</a>
+      <a href="#/calendario" data-nav="calendario">📅 Calendario</a>
       <a href="#/produccion" data-nav="produccion">🎬 Producción <span class="count" id="navCount" hidden></span></a>
-      <div class="navsec">Referentes</div>
-      <a href="#/referentes" data-nav="referentes" class="sub">🛋️ Muebles y deco</a>
-      <a href="#/marketing" data-nav="marketing" class="sub">🎓 Marketing digital</a>
       <div class="navsec">Configuración</div>
       <a href="#/productos" data-nav="productos" class="sub">📦 Productos</a>
       <a href="#/estilos" data-nav="estilos" class="sub">🎨 Estilos</a>
       <a href="#/musica" data-nav="musica" class="sub">🎵 Música</a>
       <a href="#/tendencias" data-nav="tendencias" class="sub">📡 Tendencias <span class="count" id="navTend" hidden></span></a>
+      <a href="#/referentes" data-nav="referentes" class="sub">🛋️ Referentes: muebles y deco</a>
+      <a href="#/marketing" data-nav="marketing" class="sub">🎓 Referentes: marketing digital</a>
       <a href="#/ayuda" data-nav="ayuda" class="sub">❓ Ayuda</a>
     </nav>
     <div class="foot" id="foot"></div>
@@ -438,9 +439,16 @@ const views = {
           <div style="min-width:0"><div class="t">${esc(t.titulo)}</div>
             <span class="chip ${t.quien}">${t.quien === "operador" && t.estado !== "borrador" ? "Te toca · " : ""}${esc(t.estado_txt)}</span>
             <div class="m">${t.versiones ? `${t.versiones} versión${t.versiones > 1 ? "es" : ""} · ` : ""}${esc(t.actualizado)}</div></div>
+          <button class="btn ghost" title="Borrar" data-jobdel="${esc(t.id)}" data-jobtit="${esc(t.titulo)}" onclick="event.preventDefault();event.stopPropagation();">🗑</button>
         </a>`).join("")}</div>`
         : `<div class="card empty"><b>${S.tab === "activos" ? "No hay nada en curso" : "Nada por acá"}</b>${S.tab === "activos" ? "Tocá «＋ Nuevo» para cargar lo que filmaste." : ""}</div>`}`;
     $("#view").querySelectorAll("[data-tab]").forEach(b => b.onclick = () => { S.tab = b.dataset.tab; views.trabajos(); });
+    $("#view").querySelectorAll("[data-jobdel]").forEach(b => b.onclick = async (e) => {
+      e.preventDefault(); e.stopPropagation();
+      if (!confirm(`¿Borrar «${b.dataset.jobtit || b.dataset.jobdel}»? Se borra todo lo cargado y lo editado para este video. No se puede deshacer.`)) return;
+      try { await api(`/api/trabajo/${b.dataset.jobdel}/borrar`, { method: "POST", body: {} }); toast("Borrado"); views.trabajos(); }
+      catch (er) { toast(er.message, true); }
+    });
     $("#nuevo").onclick = () => {
       const m = document.createElement("div"); m.className = "modal";
       m.innerHTML = `<div class="box"><h2>Nuevo</h2>
@@ -473,7 +481,8 @@ const views = {
     $("#view").innerHTML = `
       <div class="top"><a href="#/produccion" class="btn ghost">← Producción</a><h1 style="font-size:28px">${esc(p.titulo || j.id)}</h1>
         <span class="chip ${j.quien}" id="chip">${esc(j.estado_txt)}</span><span class="sp"></span>
-        <button class="btn ghost" onclick="api('/api/abrir-carpeta',{method:'POST',body:{trabajo:'${j.id}'}})">📂 Abrir carpeta</button></div>
+        <button class="btn ghost" onclick="api('/api/abrir-carpeta',{method:'POST',body:{trabajo:'${j.id}'}})">📂 Abrir carpeta</button>
+        <button class="btn ghost" id="borrarTrabajo" title="Borrar este video de Producción">🗑 Borrar</button></div>
       <div class="steps" id="steps"></div>
       <div id="banner"></div>
       <section class="card action" id="action" style="margin-bottom:20px"></section>
@@ -778,12 +787,14 @@ function calSemana(C) {
   const pub = delaSemana.filter(x => x.estado === "publicado").length;
   const mesTxt = d => d.toLocaleDateString("es-AR", { day: "numeric", month: "long" });
   const pedido = C.pedido.estado === "pendiente";
+  const prodsFaltan = (S.inicio.productos || []).filter(x => x.nuevo);
   $("#view").innerHTML = `
     <div class="top"><h1>${esEsta ? "Esta semana" : "Semana del " + esc(mesTxt(dias[0]))}</h1>
       <span class="muted">${esc(mesTxt(dias[0]))} al ${esc(mesTxt(dias[6]))}</span><span class="sp"></span>
       <button class="btn ghost" id="wPrev" title="Semana anterior">‹</button>${esEsta ? "" : `<button class="btn ghost" id="wHoy">Hoy</button>`}<button class="btn ghost" id="wNext" title="Semana siguiente">›</button>
       <button class="btn" id="verMes">📅 Ver el mes</button></div>
     ${pedido ? `<div class="claudebar"><div class="ic">🧠</div><div><b>Claude tiene que armar el plan</b><span>Si todavía no le avisaste, tocá el botón.</span></div><button class="btn pri huge" onclick="avisarClaude()">📨 Avisar a Claude</button></div>` : coworkBanner()}
+    ${esEsta && prodsFaltan.length ? `<div class="claudebar" style="background:var(--yellow-soft,#fff6d8)"><div class="ic">📦</div><div><b>Tarea de la semana: cargar ${prodsFaltan.length} producto${prodsFaltan.length > 1 ? "s" : ""}</b><span>${esc(prodsFaltan.slice(0, 3).map(x => x.nombre).join(", "))}${prodsFaltan.length > 3 ? "…" : ""}. Sin la ficha completa no podemos hacer contenido de venta de esto.</span></div><a class="btn pri big" href="#/productos/${esc(prodsFaltan[0].id)}">📦 Cargar ahora</a></div>` : ""}
     ${delaSemana.length ? `<div class="wsum">${delaSemana.length} publicacion${delaSemana.length === 1 ? "" : "es"} esta semana · <b>${pub} hecha${pub === 1 ? "" : "s"}</b></div>`
       : `<div class="card empty" style="margin-bottom:16px"><b>No hay nada planeado para esta semana</b>Pedile a Claude el plan y te llena el calendario.<br><br><button class="btn pri big" id="wPlan">🧠 Pedir el plan</button></div>`}
     <div class="week">${dias.map((d, k) => { const f = fechas[k], dn = DIAS[k];
@@ -795,7 +806,7 @@ function calSemana(C) {
         ${pzs.map(x => `<div class="wpz ${x.estado === "publicado" ? "done" : ""}" data-pz="${x.id}" style="--c:${(pil[x.pilar] || {}).color || "#ccc"}">
           <div class="t">${x.produccion === "rapida" ? "⚡ " : ""}${esc(x.titulo || "(sin título)")}</div>
           <div class="s">${esc(stTxt[x.estado] || "💡 Idea")}${x.hora ? " · " + esc(x.hora) : ""}</div></div>`).join("")}
-        ${toca}<button class="wadd" data-add="${f}">＋</button></div>`; }).join("")}</div>
+        ${toca}<button class="wadd" data-add="${f}" title="Agregar a mano una idea para este día">＋ Agregar idea</button></div>`; }).join("")}</div>
     <p class="small muted" style="margin-top:12px">Tocá una publicación para ver el gancho y cómo filmarla. ⚡ = rápida (celu, 15 minutos).</p>
     ${esEsta ? reservaHTML() : ""}`;
   const mover = n => { const d = new Date(lun); d.setDate(d.getDate() + n); S.calSemana = ymd(d); views.calendario(); };
@@ -820,6 +831,7 @@ function reservaHTML() {
       : `<p style="margin:6px 0 10px">No quedan ideas de reserva.</p><button class="btn pri" id="rvPedir">🧠 Pedir ideas de reserva</button>`}</div>`;
   return `<div class="card reserva">${titulo}
     <h2 style="font-size:22px;margin:6px 0 8px">Hacé esta ${x.produccion === "rapida" ? "⚡" : "🎬"} ${esc(x.titulo)}</h2>
+    ${x.resumen ? `<div class="resumen"><div class="k">De qué se trata</div>${esc(x.resumen)}</div>` : ""}
     ${x.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(x.gancho)}</div>` : ""}
     ${x.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(x.como_filmar)}</div>` : ""}
     <div class="row" style="margin-top:14px"><button class="btn pri big" id="rvUsar">${x.produccion === "rapida" ? "⚡ La hago hoy" : "🎬 Empezar hoy"}</button>
@@ -927,12 +939,15 @@ function openPieza(pz) {
   m.innerHTML = `<div class="box">
     <div class="small muted" style="text-transform:capitalize">${esc(fecha)}${pz.hora ? " · " + esc(pz.hora) : ""} · ${esc(stTxt[pz.estado] || "💡 Idea")}</div>
     <h2 style="font-size:24px;margin:6px 0 12px">${pz.produccion === "rapida" ? "⚡ " : ""}${esc(pz.titulo || "(sin título)")}</h2>
+    ${pz.resumen ? `<div class="resumen"><div class="k">De qué se trata</div>${esc(pz.resumen)}</div>`
+      : `<div class="resumen falta">📝 Claude todavía no escribió de qué se trata esta pieza. Ya quedó en su lista: <a href="#" onclick="event.preventDefault();avisarClaude()">avisale</a> y en unos minutos aparece acá.</div>`}
     ${pz.gancho ? `<div class="big1"><div class="k">Lo primero que se ve y se dice</div>${esc(pz.gancho)}</div>` : ""}
     ${pz.como_filmar ? `<div class="big1"><div class="k">Cómo filmarlo</div>${esc(pz.como_filmar)}</div>` : ""}
     ${pz.producto ? `<div class="small" style="margin-top:8px">📦 ${esc(pz.producto)}</div>` : ""}
     <div class="row" style="margin-top:18px">
       ${pz.trabajo_id ? `<a class="btn pri big" href="#/trabajo/${esc(pz.trabajo_id)}">🎬 Ver en producción</a>` : `<button class="btn pri big" id="sVid">${pz.produccion === "rapida" ? "⚡ Ya lo filmé: cargarlo" : "🎬 Empezar"}</button>`}
       ${pz.estado !== "publicado" ? `<button class="btn" id="sPub">📤 Ya se publicó</button>` : ""}
+      ${!pz.trabajo_id ? `<button class="btn" id="sSimple" title="Pedirle a Claude que la cambie por algo más fácil de filmar">🔄 Pedir una más simple</button>` : ""}
       <span class="sp" style="flex:1"></span><button class="btn ghost" id="sEd">✏️ Editar</button><button class="btn ghost" id="sCx">Cerrar</button></div></div>`;
   document.body.appendChild(m);
   m.onclick = e => { if (e.target === m) m.remove(); };
@@ -942,6 +957,10 @@ function openPieza(pz) {
   if ($("#sVid", m)) $("#sVid", m).onclick = async () => { const r = await api(`/api/calendario/pieza/${pz.id}/video`, { method: "POST", body: {} }); m.remove();
     location.hash = "#/trabajo/" + r.id;
     if (pz.produccion === "rapida") toast("⚡ Cargá lo que filmaste y envialo"); else setTimeout(() => avisarClaude("¡Listo! Avisale a Claude para que escriba el guion"), 700); };
+  if ($("#sSimple", m)) $("#sSimple", m).onclick = async () => {
+    await api("/api/sugerencias/pedir", { method: "POST", body: { texto: `Para el ${pz.fecha || ""}: cambiá «${pz.titulo || ""}» por algo más simple y rápido de filmar (⚡), mismo pilar si se puede.` } });
+    m.remove(); toast("Pedido. Avisale a Claude para que la cambie"); avisarClaude("Pedí una idea más simple para el " + (pz.fecha || ""));
+  };
 }
 
 function openPiezaForm(pz) {
@@ -952,6 +971,7 @@ function openPiezaForm(pz) {
   m.innerHTML = `<div class="box wide">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">${pz.id ? "Pieza del calendario" : "Nueva pieza"}</h2>${pz.trabajo_estado ? `<span class="chip claude">${esc(pz.trabajo_estado)}</span>` : ""}</div>
     <div class="field" style="margin-top:12px"><label class="f">Título / idea</label><input type="text" id="pTit" value="${esc(pz.titulo || "")}" placeholder="Ej: El sofá cama que entra por cualquier puerta"></div>
+    <div class="field"><label class="f">De qué se trata (breve, para decidir si conviene filmarlo)</label><textarea id="pRes" rows="3" placeholder="4 o 5 renglones: qué se ve, qué se cuenta y por qué sirve este video.">${esc(pz.resumen || "")}</textarea></div>
     <div class="cols2">
       <div class="field"><label class="f">Fecha</label><input type="text" id="pFec" value="${esc(pz.fecha || "")}" placeholder="AAAA-MM-DD"></div>
       <div class="field"><label class="f">Hora</label><input type="text" id="pHor" value="${esc(pz.hora || "")}" placeholder="19:00"></div>
@@ -984,7 +1004,7 @@ function openPiezaForm(pz) {
     const met2 = { consultas_whatsapp: $("#pWa", m).value === "" ? null : +$("#pWa", m).value };
     m.querySelectorAll("[data-met]").forEach(i => { const [r, k] = i.dataset.met.split("."); met2[r] = met2[r] || {}; if (i.value !== "") met2[r][k] = +i.value; });
     const pr = prods.find(x => x.id === $("#pPro", m).value);
-    return { ...pz, titulo: $("#pTit", m).value, fecha: $("#pFec", m).value.trim(), hora: $("#pHor", m).value.trim(), pilar: $("#pPil", m).value,
+    return { ...pz, titulo: $("#pTit", m).value, resumen: $("#pRes", m).value, fecha: $("#pFec", m).value.trim(), hora: $("#pHor", m).value.trim(), pilar: $("#pPil", m).value,
       formato: $("#pFor", m).value, producto_id: pr ? pr.id : "", producto: pr ? pr.nombre : (pz.producto_id ? "" : pz.producto || ""),
       estado: $("#pEst", m).value, gancho: $("#pGan", m).value, notas: $("#pNot", m).value,
       formato_video: $("#pFv", m).value, enfoque: $("#pEnf", m).value, produccion: $("#pProd", m).value, como_filmar: $("#pCf", m).value,
@@ -1151,7 +1171,7 @@ async function renderProducto(pid) {
     : `<input type="text" data-pk="${k}" value="${esc(f[k] || "")}" placeholder="${esc(ph)}">`}</div>`;
   $("#view").innerHTML = `
     <div class="top"><a href="#/productos" class="btn ghost">← Productos</a><h1 style="font-size:28px">${esc(f.nombre || pid)}</h1>${f.nuevo ? '<span class="badge">NUEVO</span>' : ""}
-      <span class="sp"></span><button class="btn pri big" id="hacerReel">🎬 Crear un reel de este producto</button></div>
+      <span class="sp"></span><button class="btn" id="pedirIdeasProd">💡 Pedir ideas de contenido</button><button class="btn pri big" id="hacerReel">🎬 Crear un reel de este producto</button></div>
     <div class="grid2"><div class="stack">
       <div class="card" id="ficha"><h2>Ficha del producto</h2>
         <div class="cols2">${field("nombre", "Nombre", "Sofá cama Milán")}
@@ -1207,6 +1227,12 @@ async function renderProducto(pid) {
   $("#hacerReel").onclick = async () => {
     await api(`/api/producto/${pid}/guardar`, { method: "POST", body: collect() });
     const r = await api(`/api/producto/${pid}/video`, { method: "POST", body: {} }); location.hash = "#/trabajo/" + r.id;
+  };
+  $("#pedirIdeasProd").onclick = async () => {
+    await api(`/api/producto/${pid}/guardar`, { method: "POST", body: collect() });
+    await api("/api/sugerencias/pedir", { method: "POST", body: { texto: `Ideas de contenido para el producto «${f.nombre || pid}» que acaba de cargarse.` } });
+    toast("Listo. Avisale a Claude para que proponga ideas de este producto");
+    avisarClaude("Pedí ideas de contenido para el producto «" + (f.nombre || pid) + "»");
   };
   $("#borrarProd").onclick = async () => { if (confirm("¿Borrar este producto y sus fotos?")) { await api(`/api/producto/${pid}/borrar`, { method: "POST", body: {} }); location.hash = "#/productos"; } };
 }
@@ -1275,7 +1301,8 @@ function renderJobDynamic() {
   if (C) {
     const cur = STEP_C[j.estado] ?? 0;
     $("#steps").innerHTML = ["💡 Idea", "✍️ Guion", "🎥 Plan de rodaje", "📱 Rodaje", "🎬 Edición", "📤 Publicar"].map((n, i) =>
-      `<div class="${i < cur ? "done" : i === cur ? "now" : ""}"><i>${i < cur ? "✓" : i + 1}</i>${n}</div>`).join("");
+      `<div class="${i < cur ? "done" : i === cur ? "now" : ""}" ${i < cur ? `data-vpaso="${i}" title="Tocá para volver a ver esto" style="cursor:pointer"` : ""}><i>${i < cur ? "✓" : i + 1}</i>${n}</div>`).join("");
+    $("#steps").querySelectorAll("[data-vpaso]").forEach(el => el.onclick = () => verPasoAnterior(j, +el.dataset.vpaso));
   } else {
     const cur = STEP_OF[j.estado] ?? 0;
     $("#steps").innerHTML = ["Material", "Pedido", "Storyboard", "Edición", "Publicar"].map((n, i) =>
@@ -1294,6 +1321,39 @@ function renderJobDynamic() {
   $("#action").className = "card action" + (j.quien === "claude" ? " wait" : "");
   $("#action").innerHTML = actionHTML(j);
   bindAction(j);
+}
+
+function verPasoAnterior(j, i) {
+  const m = document.createElement("div"); m.className = "modal";
+  const nombres = ["💡 Idea", "✍️ Guion", "🎥 Plan de rodaje", "📱 Rodaje", "🎬 Edición"];
+  let body = "";
+  if (i === 0) {
+    const it = j.pedido.idea_elegida || {};
+    body = it.titulo ? `<h3 style="font-size:20px;margin:0 0 10px">${esc(it.titulo)}</h3>
+      ${it.gancho ? `<div class="big1"><div class="k">El gancho</div>${esc(it.gancho)}</div>` : ""}
+      ${it.por_que_funciona ? `<div class="big1"><div class="k">Por qué funciona</div>${esc(it.por_que_funciona)}</div>` : ""}
+      ${it.formato || it.formula || it.duracion ? `<p class="small muted" style="margin-top:8px">${[it.formato, it.formula, it.duracion ? it.duracion + " s" : ""].filter(Boolean).join(" · ")}</p>` : ""}`
+      : `<p class="muted">No quedó guardada la idea elegida.</p>`;
+  } else if (i === 1) {
+    body = j.pre.guion ? `<div class="card md" style="box-shadow:none;max-height:620px;overflow:auto">${md(j.pre.guion)}</div>` : `<p class="muted">No se encontró el guion.</p>`;
+  } else if (i === 2) {
+    const h = j.pre.plan_html;
+    body = h ? `<iframe class="plan-frame" src="${file(h)}?${j.actualizado}"></iframe>
+      <div class="row" style="margin-top:10px"><a class="btn" href="${file(h)}" target="_blank">🖨 Abrir para imprimir o guardar en PDF</a></div>` : `<p class="muted">No se encontró el plan.</p>`;
+  } else if (i === 3) {
+    const tomas = Object.keys(j.tomas_cargadas || {});
+    body = `<p>${tomas.length} toma${tomas.length === 1 ? "" : "s"} cargada${tomas.length === 1 ? "" : "s"}.</p>${j.pre.control ? `<div class="card md" style="box-shadow:none;max-height:460px;overflow:auto;margin-top:10px">${md(j.pre.control)}</div>` : ""}`;
+  } else if (i === 4) {
+    const v = j.videos.at(-1);
+    body = v ? `<video controls playsinline src="${file(v.ruta)}?${v.fecha}" style="width:100%;border-radius:10px"></video>
+      ${j.textos["caption.md"] ? `<div style="margin-top:12px"><div class="k">Texto para la publicación</div><div class="caption">${esc(j.textos["caption.md"])}</div></div>` : ""}`
+      : `<p class="muted">Todavía no hay video.</p>`;
+  }
+  m.innerHTML = `<div class="box${i === 4 || i === 2 ? " wide" : ""}"><div class="row" style="justify-content:space-between"><h2 style="margin:0">${nombres[i]}</h2><button class="btn ghost" id="vCx">Cerrar</button></div>
+    <div style="margin-top:14px">${body}</div></div>`;
+  document.body.appendChild(m);
+  m.onclick = e => { if (e.target === m) m.remove(); };
+  $("#vCx", m).onclick = () => m.remove();
 }
 
 function actionHTML(j) {
@@ -1445,6 +1505,12 @@ function bindAction(j) {
   on("#publicado", () => act("publicado"));
   on("#archivar", () => act("archivar"));
   on("#reabrir", () => act("reabrir"));
+  on("#borrarTrabajo", () => {
+    if (!confirm(`¿Borrar «${j.pedido.titulo || j.id}»? Se borra todo lo cargado y lo editado para este video. No se puede deshacer.`)) return;
+    api(`/api/trabajo/${j.id}/borrar`, { method: "POST", body: {} })
+      .then(() => { toast("Borrado"); location.hash = "#/produccion"; })
+      .catch(e => toast(e.message, true));
+  });
   // preproducción
   const savePedido = body => api(`/api/trabajo/${j.id}/pedido`, { method: "POST", body });
   on("#pedirIdeas", async () => {

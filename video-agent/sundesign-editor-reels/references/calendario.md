@@ -15,6 +15,8 @@ El calendario no es una grilla que se llena a pulmón: es un **ritmo que se pued
 7. **Lugar para lo que surja:** dejá libre el % de `ritmo.reactivo` (20 % por defecto) para tendencias, novedades o algo que pase en el showroom. Un calendario 100 % cerrado no puede subirse a una tendencia.
 8. **Promoción como minoría:** el pilar «Vení al showroom» (ofertas, showroom, envíos) no pasa del 10–20 % del mes. El resto es valor: ideas, demostraciones, fábrica, transformaciones.
 9. **Variedad dentro de la repetición:** el formato se repite a propósito; lo que no se repite dos veces seguidas es el **producto**, el **pilar** ni el **enfoque**.
+10. **Nunca un casillero en blanco:** todo día de ritmo tiene que quedar con una pieza concreta y lista para filmar (`titulo`, `gancho`, y si es ⚡ `como_filmar` en una línea) — nunca un casillero vacío a la espera de que el colaborador invente la idea. Cuanto menos tenga que decidir quien filma, más rápido y mejor sale. Si falta información para desarrollarla del todo (medidas, precio, ficha del producto), usá `[COMPLETAR: ...]` y decilo en el resumen, pero no dejes el casillero sin título ni gancho.
+11. **Sin producto cargado no hay pieza de venta:** si un pilar necesita un producto que todavía no tiene `producto.json` completo (campo `nuevo: true` o ficha vacía), no inventes sus datos. Avisá en el resumen qué producto falta cargar y, mientras no esté, cubrí ese casillero con un pilar que sí tenga catálogo (fábrica, espacios, ideas) en vez de dejarlo vacío.
 
 ## Temas × enfoques (de dónde salen las ideas)
 Cruzá cada pilar con 4 enfoques y ya hay ideas de sobra para el mes:
@@ -67,6 +69,7 @@ Agregá piezas a la lista existente (**no borres** las que ya están; si una no 
 {"piezas": [
   {"id": "p2026120201", "fecha": "2026-12-02", "hora": "19:00", "formato": "reel", "canales": ["instagram", "tiktok"],
    "pilar": "mesa", "enfoque": "Caso real", "serie": "", "titulo": "Mesa para las Fiestas: entran todos",
+   "resumen": "Mostramos la mesa cerrada en un living chico y la estiramos para que entren 8 invitados. La idea es que quien lo ve se imagine recibiendo gente sin necesitar un comedor grande. Sirve para el pilar mesa en plena temporada de Fiestas.",
    "gancho": "Mesa navideña para 4 que se estira para 8 cuando suena el timbre",
    "formula": "Antes / después", "producto_id": "", "producto": "Mesas extensibles",
    "objetivo": "Que vengan al showroom", "duracion": 24, "estado": "idea",
@@ -76,6 +79,7 @@ Agregá piezas a la lista existente (**no borres** las que ya están; si una no 
  "momentos": [{"fecha": "2026-12-24", "nombre": "Nochebuena", "nota": "Sin promo; última pieza de Fiestas el 21/12"}]}
 ```
 - `id`: único, empezá con `p` + fecha + número (solo minúsculas y números).
+- `resumen`: **siempre completalo**, 4 o 5 renglones en lenguaje llano (no el gancho, que es solo la frase de apertura): de qué se trata el video, qué se ve y por qué sirve ahora. Es lo primero que lee el operador para decidir si lo filma así o pide que se lo cambien por algo más simple — tiene que alcanzar para decidir sin tener que abrir nada más.
 - `formato`: `reel`, `carrusel` o `historia` (ver arriba). En los reels, `formula` y además el **formato de video** en `formato_video` (uno de los 12 de `guionista-viral.md`, respetando los formatos fijos del día).
 - `produccion`: `rapida` (⚡, con `como_filmar` en una línea, filmable en 15 min) o `cuidada` (🎬, flujo completo). Respetá la mezcla de `config.produccion` y agrupá las rápidas en sesiones de filmación.
 - `estado`: siempre `idea` (después el operador crea el video desde el calendario y el estado avanza solo).

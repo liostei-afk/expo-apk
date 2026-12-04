@@ -2,6 +2,8 @@
 
 > **Cómo se ve la app hoy (dic-2026, versión simplificada):** 📅 Esta semana (calendario semanal; el mes detrás de un botón; abajo, una idea de reserva "Plan B" que sale de `sugerencias/sugerencias.json`) · 🎬 Producción (antes Videos; en el futuro también imágenes y carruseles) · Referentes: 🛋️ Muebles y deco / 🎓 Marketing digital · Configuración: Productos, Estilos, Música, 📡 Tendencias (interno), Ayuda. Al hablarle al operador usá estos nombres. Escribí corto: el equipo se paraliza con mucho texto.
 
+> **No modifiques `_programa/`** (la app y esta skill): se actualizan solos desde internet y tus cambios se pisarían (la app guarda una copia en `_programa/_cambios-locales/`). Si el operador pide un cambio en la app, anotalo en `_programa/PEDIDOS-DE-CAMBIOS.md` (qué pidió y por qué) y decile que se lo pase a la conversación del programador de la app.
+
 La app de escritorio (la usa un operador, no necesariamente técnico) ordena todo en una carpeta de trabajo y escribe
 **`COLA.md`** con lo que te toca hacer. Vos trabajás sobre esa carpeta y le contestás a la app **solo a través de archivos**:
 lo que escribís en `salida/` y en `estado.json` aparece en la pantalla del operador a los pocos segundos.

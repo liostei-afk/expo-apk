@@ -20,7 +20,7 @@ import threading
 import time
 import unicodedata
 import webbrowser
-from datetime import datetime
+from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.04b"
+VERSION = "2026.12.04c"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -523,13 +523,25 @@ def set_job_state(d, code, evento, texto="", extra=None):
 
 
 # ------------------------------------------------------------------ cola para Claude
+def piezas_sin_resumen():
+    """Piezas de las próximas 3 semanas que todavía no tienen la descripción de 4–5 renglones."""
+    hoy = datetime.now().strftime("%Y-%m-%d")
+    hasta = (datetime.now() + timedelta(days=21)).strftime("%Y-%m-%d")
+    pzs = read_json(ROOT / "calendario" / "piezas.json", {}).get("piezas", [])
+    return [x for x in pzs if hoy <= (x.get("fecha") or "") <= hasta and not (x.get("resumen") or "").strip()
+            and x.get("estado", "idea") in ("idea", "en_produccion")]
+
+
 def write_cola():
     lines = ["# COLA — lo que Claude tiene que hacer", "",
              f"_Actualizado: {now()}. Esta lista la genera la app; no la edites a mano._", "",
              "Usá la skill **sundesign-editor-reels** y seguí `references/protocolo-app.md`. "
              "**La versión más nueva de la skill está en `_programa/sundesign-editor-reels/` de esta carpeta** (se actualiza sola): "
              "leé su `SKILL.md` y usá sus `references/` y `scripts/` en lugar de la copia instalada en Claude. "
-             "Procesá los ítems en orden. Al terminar cada uno, actualizá su `estado.json` como dice el protocolo.", ""]
+             "Procesá los ítems en orden. Al terminar cada uno, actualizá su `estado.json` como dice el protocolo.", "",
+             "**No modifiques los archivos de `_programa/`** (la app y la skill): se actualizan solos desde internet y tus cambios se pisarían "
+             "(la app guarda una copia en `_programa/_cambios-locales/`). Si el operador te pide un cambio en la app, anotalo en "
+             "`_programa/PEDIDOS-DE-CAMBIOS.md` (qué pidió y por qué) y decile que se lo pase a la conversación del programador de la app.", ""]
     n = 0
     for d in sorted((ROOT / "trabajos").glob("*")):
         if not d.is_dir():
@@ -610,6 +622,13 @@ def write_cola():
         lines += [f"## {n}. Aplicar cambios aprobados por tendencias — `tendencias/vigentes.json`",
                   "- El operador aprobó cambios (estado `aprobado`). Aplicalos según `references/tendencias.md` "
                   "(estilo, calendario, guiones o formatos) y pasalos a `aplicado`.", ""]
+    sin_res = piezas_sin_resumen()
+    if sin_res:
+        n += 1
+        lines += [f"## {n}. Completar la descripción de {len(sin_res)} pieza(s) del calendario — `calendario/piezas.json`",
+                  "- A cada pieza listada agregale `resumen`: 4 o 5 renglones en lenguaje llano (qué se ve, qué se cuenta y por qué sirve ahora), "
+                  "según `references/calendario.md`. Si le falta `gancho` o (si es ⚡) `como_filmar`, completalos también. No cambies fecha ni título.",
+                  "- Piezas: " + "; ".join(f"`{x.get('id')}` {x.get('fecha')} «{x.get('titulo', '')}»" for x in sin_res[:30]), ""]
     cp = read_json(ROOT / "calendario" / "estado.json", {})
     if cp.get("estado") == "pendiente":
         n += 1
@@ -647,6 +666,8 @@ def cola_count():
     if read_json(ROOT / "sugerencias" / "estado.json", {}).get("estado") == "pendiente":
         n += 1
     if read_json(ROOT / "calendario" / "estado.json", {}).get("estado") == "pendiente":
+        n += 1
+    if piezas_sin_resumen():
         n += 1
     for d in (ROOT / "referentes").glob("*"):
         if d.is_dir() and read_json(d / "referente.json", {}).get("estado") == "por_analizar":
@@ -942,6 +963,14 @@ class Handler(BaseHTTPRequestHandler):
             write_cola()
             return self.send_json({"ok": True})
 
+        if m := re.fullmatch(r"/api/trabajo/([a-z0-9-]+)/borrar", p):
+            d = job_dir(m.group(1))
+            if not inside(d, ROOT / "trabajos"):
+                return self.fail("No se puede borrar esta carpeta.", 403)
+            shutil.rmtree(d)
+            write_cola()
+            return self.send_json({"ok": True})
+
         if p == "/api/borrar-archivo":
             f = (ROOT / data.get("ruta", "")).resolve()
             ok = inside(f, ROOT) and f.is_file() and (f.parent.name in ("brutos", "referencias", "musica", "fotos", "material", "observaciones"))
@@ -1189,7 +1218,7 @@ class Handler(BaseHTTPRequestHandler):
                 write_json(c / "piezas.json", pzs)
                 return self.send_json({"ok": True})
             pf = read_json(ROOT / "productos" / str(pz.get("producto_id", "")) / "producto.json", {}) if pz.get("producto_id") else {}
-            it = {k: pz.get(k) for k in ("titulo", "gancho", "formato", "formula", "producto_id", "producto", "objetivo", "duracion", "pilar", "produccion")}
+            it = {k: pz.get(k) for k in ("titulo", "resumen", "gancho", "formato", "formula", "producto_id", "producto", "objetivo", "duracion", "pilar", "produccion")}
             it["por_que_ahora"] = pz.get("notas", "")
             it["fecha_publicacion"] = pz.get("fecha", "")
             if pz.get("produccion") == "rapida":
@@ -1215,7 +1244,7 @@ class Handler(BaseHTTPRequestHandler):
             pzs = read_json(c / "piezas.json", {"piezas": [], "momentos": []})
             pz = {"id": f"p{datetime.now():%Y%m%d%H%M%S%f}"[:20], "fecha": data.get("fecha", ""), "estado": "idea",
                   "formato": "reel", "canales": ["instagram", "tiktok"], "creada": now(),
-                  **{k: it.get(k) for k in ("titulo", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
+                  **{k: it.get(k) for k in ("titulo", "resumen", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
                   "notas": it.get("por_que_ahora", "")}
             pzs["piezas"].append(pz)
             it["en_calendario"] = pz["id"]
@@ -1252,7 +1281,7 @@ class Handler(BaseHTTPRequestHandler):
                 pzs = read_json(c / "piezas.json", {"piezas": [], "momentos": []})
                 pz = {"id": f"p{datetime.now():%Y%m%d%H%M%S%f}"[:20], "fecha": data["fecha"], "estado": "en_produccion",
                       "formato": "reel", "canales": ["instagram", "tiktok"], "creada": now(), "trabajo_id": tid, "reserva": True,
-                      **{k: it.get(k) for k in ("titulo", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
+                      **{k: it.get(k) for k in ("titulo", "resumen", "gancho", "formula", "producto_id", "producto", "objetivo", "duracion", "produccion", "como_filmar")},
                       "notas": it.get("por_que_ahora", "")}
                 pzs.setdefault("piezas", []).append(pz)
                 it["en_calendario"] = pz["id"]
@@ -1457,14 +1486,21 @@ def buscar_actualizacion():
                     if hashlib.sha256(data).hexdigest() != h:
                         raise ValueError(f"El archivo {rel} llegó incompleto")
                     bajados.append((rel, data))
+                inst = read_json(PROG_DIR / ".instalado.json", {})
+                copia = PROG_DIR / "_cambios-locales" / datetime.now().strftime("%Y-%m-%d_%H%M")
                 for rel, data in bajados:
                     dest = PROG_DIR / rel
+                    # si alguien cambió este archivo en la PC (por ej. Claude desde Cowork), se guarda una copia antes de pisarlo
+                    if dest.is_file() and _sha(dest) != inst.get(rel):
+                        (copia / rel).parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(dest, copia / rel)
                     dest.parent.mkdir(parents=True, exist_ok=True)
                     tmp = dest.with_name(dest.name + ".nuevo")
                     tmp.write_bytes(data)
                     tmp.replace(dest)
             finally:
                 lock.unlink(missing_ok=True)
+        write_json(PROG_DIR / ".instalado.json", man.get("archivos", {}))
         UPD.update(estado="lista", nueva=nueva, cambios=len(cambios), notas=man.get("notas", ""))
     except Exception as e:  # sin internet, GitHub caído, etc.: se reintenta más tarde
         UPD.update(estado="error", error=str(e)[:200])
