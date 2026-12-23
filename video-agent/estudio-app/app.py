@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.23b"
+VERSION = "2026.12.23c"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -1363,6 +1363,16 @@ class Handler(BaseHTTPRequestHandler):
             write_cola()
             return self.send_json({"ok": True})
 
+        if p == "/api/abrir-navegador":   # abre un archivo de la app (plan de rodaje, PDF, video) en Chrome
+            ruta = str(data.get("url") or "")
+            if not ruta.startswith("/archivo/"):
+                return self.fail("Dirección no válida")
+            exe = chrome_exe() if sys.platform.startswith("win") else None
+            if not exe:
+                return self.send_json({"ok": False})
+            subprocess.Popen([exe, f"http://{HOST}:{PORT}{ruta}"])
+            return self.send_json({"ok": True})
+
         if p == "/api/abrir-carpeta":
             target = ROOT
             if data.get("trabajo"):
@@ -1432,14 +1442,23 @@ def already_running():
         return s.connect_ex((HOST, PORT)) == 0
 
 
+def chrome_exe():
+    """Ruta de Google Chrome en Windows (o None si no está instalado)."""
+    for base in (os.environ.get("PROGRAMFILES", r"C:\Program Files"), os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)"),
+                 os.environ.get("LOCALAPPDATA", "")):
+        if base and (Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe").exists():
+            return str(Path(base) / "Google" / "Chrome" / "Application" / "chrome.exe")
+    return None
+
+
 def open_window():
     url = f"http://{HOST}:{PORT}/"
     if sys.platform.startswith("win"):
-        # Edge en "modo app": ventana propia, sin barra de direcciones, como un programa
-        for exe in (r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
-                    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
-                    r"C:\Program Files\Google\Chrome\Application\chrome.exe"):
-            if Path(exe).exists():
+        # "modo app": ventana propia, sin barra de direcciones, como un programa. Primero Chrome (lo que se abre desde la app
+        # —planes de rodaje, PDF, videos— sale en Chrome); si no está, Edge.
+        for exe in (chrome_exe(), r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+                    r"C:\Program Files\Microsoft\Edge\Application\msedge.exe"):
+            if exe and Path(exe).exists():
                 subprocess.Popen([exe, f"--app={url}", "--window-size=1280,860"])
                 return
     webbrowser.open(url)

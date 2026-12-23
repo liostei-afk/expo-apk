@@ -283,6 +283,15 @@ ol.help li { margin-bottom: 10px; line-height: 1.5; }
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const file = r => "/archivo/" + r.split("/").map(encodeURIComponent).join("/");
+// lo que se abre aparte (planes de rodaje, PDF, videos) va a Google Chrome; si no está instalado, el navegador de siempre
+document.addEventListener("click", e => {
+  const a = e.target.closest && e.target.closest('a[target="_blank"]');
+  if (!a || !(a.getAttribute("href") || "").startsWith("/archivo/")) return;
+  e.preventDefault();
+  const href = a.getAttribute("href");
+  api("/api/abrir-navegador", { method: "POST", body: { url: href } })
+    .then(r => { if (!r || !r.ok) window.open(href, "_blank"); }).catch(() => window.open(href, "_blank"));
+});
 let S = { inicio: null, job: null, jobKey: "", tab: "activos", ver: null };
 
 async function api(path, opts = {}) {
