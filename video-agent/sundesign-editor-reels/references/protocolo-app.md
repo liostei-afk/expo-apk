@@ -69,6 +69,7 @@ Escribilo completo de una vez (no lo dejes a medio escribir). Estados que podés
 | `editando` | Al empezar un render largo (aprobado o corrección), para que el operador vea que estás trabajando |
 | `storyboard_listo` | Terminaste guion propuesto + storyboard y esperás aprobación |
 | `listo` | Video exportado, revisado (0 errores), con caption y resumen |
+| `rodaje` | Hacen falta **tomas nuevas** (por una corrección o un cambio de guion): ya las agregaste a `plan_rodaje.json` y generaste la hoja (ver «Tomas nuevas») |
 | `bloqueado` | Te falta algo imprescindible. Poné la pregunta en `"mensaje"` (corta, en lenguaje simple, con opciones). El operador responde y vuelve a la cola |
 
 ## Qué hacer según el estado (en COLA.md)
@@ -139,6 +140,15 @@ El pedido de cambios está en el último mensaje del historial. Ajustá `plan.js
 ### `correccion` → nueva versión
 El texto de la corrección está en el último mensaje del historial (puede traer marcas de tiempo `[0:12]` sobre la versión indicada en el evento). Aplicala, renderizá (sale la versión siguiente), verificá, actualizá `resumen.md` (qué cambió) y `caption.md` si corresponde → `listo`.
 **Además** anotá la corrección como regla en `estilos/<estilo>/estilo.md`, sección `## Correcciones aprendidas` (fecha · regla en una línea), para no repetirla.
+
+### Tomas nuevas (cuando hay que volver a filmar)
+Si una corrección, un cambio de guion o el control del material piden **filmar algo que no está en `brutos/`**, no lo inventes y no dejes el trabajo en `storyboard_listo` ni en `bloqueado` esperando el material:
+1. Actualizá `preproduccion/guion_viral.md` con cómo queda la historia (sección «Corrección» al principio).
+2. Agregá las tomas nuevas a `preproduccion/plan_rodaje.json` con la **numeración siguiente** (si había 10, son 11, 12…). Así la app les arma un casillero para subir cada una.
+3. Generá la hoja **solo con las tomas nuevas**: un `preproduccion/plan_rodaje_correccion.json` con esas tomas y `shotlist.py preproduccion/plan_rodaje_correccion.json` → `plan_rodaje_correccion.html`. La app la muestra como «Tomas nuevas (corrección)».
+4. Estado → **`rodaje`**, con un `"mensaje"` corto: qué tomas hay que filmar y para qué.
+
+La app le muestra al operador un aviso grande «Hay que filmar N tomas nuevas», con la hoja, el guion y los casilleros. Cuando las sube y toca «Terminamos de filmar», vuelve a vos como `control_pendiente` (revisá solo las tomas nuevas) y después sigue la edición.
 
 ## Campos de `pedido.json`
 | Campo | Uso |

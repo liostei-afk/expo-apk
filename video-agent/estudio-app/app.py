@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.04e"
+VERSION = "2026.12.23"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -359,7 +359,17 @@ def job_full(jid):
         "plan": read_json(pre / "plan_rodaje.json", {}),
         "plan_html": (pre / "plan_rodaje.html").relative_to(ROOT).as_posix() if (pre / "plan_rodaje.html").exists() else None,
         "control": (pre / "control_material.md").read_text(encoding="utf-8") if (pre / "control_material.md").exists() else "",
+        # hojas de rodaje extra (p. ej. plan_rodaje_correccion.html con las tomas nuevas de una corrección), la más nueva primero
+        "planes_extra": [{"ruta": f.relative_to(ROOT).as_posix(), "nombre": f.stem.replace("plan_rodaje_", "").replace("_", " "),
+                          "fecha": int(f.stat().st_mtime),
+                          "tomas": [str(t.get("n")) for t in read_json(f.with_suffix(".json"), {}).get("tomas", []) if isinstance(t, dict)]}
+                         for f in sorted(pre.glob("plan_rodaje_*.html"), key=lambda f: f.stat().st_mtime, reverse=True)]
+                        if pre.is_dir() else [],
+        "plan_fecha": max([int(f.stat().st_mtime) for f in [pre / "plan_rodaje.json", *pre.glob("plan_rodaje_*.html")] if f.exists()]
+                          or [0]) if pre.is_dir() else 0,
     }
+    s["brutos_fecha"] = max([int(f.stat().st_mtime) for f in (d / "brutos").iterdir() if f.is_file()] or [0]) \
+        if (d / "brutos").is_dir() else 0
     tomas = {}
     for f in s["brutos"]:
         m = re.match(r"toma-0*(\d+)[-_.]", f["nombre"])
@@ -578,7 +588,10 @@ def write_cola():
             "cambios_storyboard": "Rehacer el storyboard con los cambios pedidos (ver último mensaje del historial).",
             "aprobado": "Editar, revisar con verify_reel hasta 0 errores, escribir caption.md y resumen.md. Dejar en `listo`.",
             "correccion": "Hacer una versión nueva aplicando la corrección (ver último mensaje del historial) "
-                          "y anotarla en la ficha de estilo (Correcciones aprendidas). Dejar en `listo`.",
+                          "y anotarla en la ficha de estilo (Correcciones aprendidas). Dejar en `listo`. "
+                          "Si la corrección necesita **filmar tomas nuevas**: agregalas a preproduccion/plan_rodaje.json "
+                          "(numeración siguiente), generá la hoja con shotlist.py y dejá el trabajo en `rodaje` "
+                          "(ver protocolo-app.md, «Tomas nuevas»).",
         }.get(code, "Revisar")
         ultimo = (est.get("historial") or [{}])[-1]
         lines += [f"## {n}. Trabajo `trabajos/{d.name}` — {ped.get('titulo', d.name)}",
@@ -921,6 +934,7 @@ class Handler(BaseHTTPRequestHandler):
                 "cambios_plan": ("plan_pendiente", "Cambios al plan de rodaje"),
                 "control_ok": ("aprobado", "Material aprobado: a editar"),
                 "refilmar": ("rodaje", "Hay que volver a filmar"),
+                "tomas_nuevas": ("rodaje", "A filmar las tomas nuevas"),
             }
             if acc in ("otras_ideas", "idea_propia", "cambios_guion", "cambios_plan") and not texto:
                 return self.fail("Escribí qué querés.")

@@ -242,6 +242,8 @@ details summary { cursor: pointer; font-family: "Oswald"; font-size: 15px; }
 .toast.err { background: var(--red); }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: grid; place-items: center; z-index: 40; cursor: zoom-out; padding: 20px; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.card.nuevas { border: 2px solid var(--yellow, #f5c400); margin-bottom: 20px; }
+.card.nuevas p { margin: 4px 0 12px; }
 .notice { background: var(--yellow-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
 .upd { background: var(--yellow); color: #1d1d1b; border-radius: 10px; padding: 10px; margin-bottom: 12px; font-size: 13px; }
 .upd span { font-size: 12px; }
@@ -540,6 +542,7 @@ const views = {
           </details>
         </div>
         <div class="stack">
+          <section class="card" id="docs" hidden></section>
           <section class="card"><h2>Historial</h2><ul class="timeline" id="hist"></ul></section>
         </div>
       </div>`;
@@ -1343,7 +1346,14 @@ function renderJobDynamic() {
   // el material suelto solo se muestra cuando corresponde (no mientras se arma la idea, el guion y el plan)
   $("#material").hidden = (j.estado === "borrador" && j.pedido.flujo !== "material" && !j.brutos.length)
     || ["ideas_pendiente", "ideas_listas", "guion_pendiente", "guion_listo", "plan_pendiente", "plan_listo"].includes(j.estado);
-  $("#banner").innerHTML = "";
+  const tn = tomasNuevas(j);
+  $("#banner").innerHTML = tn.length && !["rodaje", "editando", "publicado", "archivado"].includes(j.estado) ? `<section class="card nuevas">
+      <h2>🎥 Hay que filmar ${tn.length === 1 ? "1 toma nueva" : tn.length + " tomas nuevas"}</h2>
+      <p>Claude ya escribió el guion nuevo y armó la hoja para filmar ${tn.length === 1 ? "la toma" : "las tomas"} ${listaY(tn.map(t => t.n))}. Las demás tomas no se repiten.</p>
+      <div class="row">${hojaNueva(j) ? `<a class="btn" href="${file(hojaNueva(j))}" target="_blank">🖨 Ver la hoja para filmar</a>` : ""}
+        ${j.pre.guion ? `<button class="btn" data-doc="guion">✍️ Ver el guion nuevo</button>` : ""}
+        <button class="btn pri big" id="irTomas">📱 Subir las tomas nuevas</button></div></section>` : "";
+  docsHTML(j);
   $("#brutos").innerHTML = j.brutos.map(b => `<li><span class="n">${/\.(jpe?g|png|webp)$/i.test(b.nombre) ? "🖼️" : "🎞️"} ${esc(b.nombre)} <span class="muted small">${size(b.tam)}</span></span>
     <a class="btn ghost" style="padding:4px 10px" href="${file(b.ruta)}" target="_blank">Ver</a>${["borrador", "bloqueado"].includes(j.estado) ? `<button title="Borrar" data-del="${esc(b.ruta)}">🗑</button>` : ""}</li>`).join("")
     || `<li class="muted small" style="border:0">Todavía no hay material cargado.</li>`;
@@ -1363,6 +1373,29 @@ function renderJobDynamic() {
   bindAction(j);
 }
 
+function listaY(a) { a = a.map(String); return a.length > 1 ? a.slice(0, -1).join(", ") + " y " + a.at(-1) : a.join(""); }
+function hojaNueva(j) { return (j.pre.planes_extra || [])[0]?.ruta || j.pre.plan_html; }
+function nombreHoja(x) { return /correcci/i.test(x.nombre) ? "Tomas nuevas (corrección)" : "Hoja de rodaje: " + x.nombre; }
+function tomasNuevas(j) {   // tomas del plan sin video que Claude pidió después del último material subido (p. ej. por una corrección)
+  const hoja = (j.pre.planes_extra || [])[0], car = j.tomas_cargadas || {};
+  let falta = (j.pre.plan.tomas || []).filter(t => !car[String(t.n)]);
+  if (hoja && hoja.tomas.length) {   // si hay hoja de tomas nuevas, cuentan solo las de esa hoja
+    falta = falta.filter(t => hoja.tomas.includes(String(t.n)));
+    hoja.tomas.forEach(n => { if (!car[n] && !falta.some(t => String(t.n) === n)) falta.push({ n }); });
+  }
+  return falta.length && j.brutos.length && (j.pre.plan_fecha || 0) > (j.brutos_fecha || 0) ? falta : [];
+}
+function docsHTML(j) {      // guion y plan de rodaje siempre a mano, en cualquier paso
+  const b = [];
+  if (j.pre.guion) b.push(`<button class="btn" data-doc="guion">✍️ Guion</button>`);
+  if (j.pre.plan_html) b.push(`<button class="btn" data-doc="plan">🎥 Plan de rodaje</button>`);
+  (j.pre.planes_extra || []).forEach(x => b.push(`<a class="btn" href="${file(x.ruta)}?${x.fecha}" target="_blank">🎥 ${esc(nombreHoja(x))}</a>`));
+  if (j.pre.control) b.push(`<button class="btn" data-doc="control">🔍 Control del material</button>`);
+  $("#docs").hidden = !b.length;
+  $("#docs").innerHTML = `<h2>📄 Guion y plan de rodaje</h2><p class="small muted" style="margin-top:-6px">Siempre a mano, en cualquier paso. Se actualizan cuando Claude hace cambios.</p>
+    <div class="row" style="gap:8px">${b.join("")}</div>`;
+}
+
 function verPasoAnterior(j, i) {
   const m = document.createElement("div"); m.className = "modal";
   const nombres = ["💡 Idea", "✍️ Guion", "🎥 Plan de rodaje", "📱 Rodaje", "🎬 Edición"];
@@ -1379,7 +1412,8 @@ function verPasoAnterior(j, i) {
   } else if (i === 2) {
     const h = j.pre.plan_html;
     body = h ? `<iframe class="plan-frame" src="${file(h)}?${j.actualizado}"></iframe>
-      <div class="row" style="margin-top:10px"><a class="btn" href="${file(h)}" target="_blank">🖨 Abrir para imprimir o guardar en PDF</a></div>` : `<p class="muted">No se encontró el plan.</p>`;
+      <div class="row" style="margin-top:10px"><a class="btn" href="${file(h)}" target="_blank">🖨 Abrir para imprimir o guardar en PDF</a>
+      ${(j.pre.planes_extra || []).map(x => `<a class="btn" href="${file(x.ruta)}?${x.fecha}" target="_blank">🎥 ${esc(nombreHoja(x))}</a>`).join("")}</div>` : `<p class="muted">No se encontró el plan.</p>`;
   } else if (i === 3) {
     const tomas = Object.keys(j.tomas_cargadas || {});
     body = `<p>${tomas.length} toma${tomas.length === 1 ? "" : "s"} cargada${tomas.length === 1 ? "" : "s"}.</p>${j.pre.control ? `<div class="card md" style="box-shadow:none;max-height:460px;overflow:auto;margin-top:10px">${md(j.pre.control)}</div>` : ""}`;
@@ -1496,13 +1530,18 @@ function planHTML(j) {
     <button class="btn" id="cambiosPlan">Pedir cambios al plan</button>`;
 }
 function rodajeHTML(j) {
-  const tomas = (j.pre.plan.tomas || []), car = j.tomas_cargadas || {}, h = j.pre.plan_html;
-  const faltan = tomas.filter(t => !car[String(t.n)]).length;
-  return `<h2>📱 A filmar</h2><p class="small muted">Filmen siguiendo el plan y suban cada video en el casillero de <b>su toma</b>. Pueden subir varias versiones de la misma toma.</p>
-    ${h ? `<a class="btn" href="${file(h)}" target="_blank">🖨 Ver / imprimir el plan de rodaje</a>` : ""}
+  const car = j.tomas_cargadas || {}, h = j.pre.plan_html, extra = j.pre.planes_extra || [];
+  const hoja = extra[0], setN = hoja && hoja.tomas.length && Object.keys(car).length ? hoja.tomas : null, nuevas = !!setN;
+  const enN = t => setN && setN.includes(String(t.n));
+  const tomas = (j.pre.plan.tomas || []).slice().sort((a, b) => enN(b) - enN(a));
+  const pend = (nuevas ? tomas.filter(enN) : tomas).filter(t => !car[String(t.n)]), faltan = pend.length;
+  return `<h2>📱 ${nuevas ? "A filmar las tomas nuevas" : "A filmar"}</h2><p class="small muted">${nuevas ? (faltan ? `Faltan ${faltan === 1 ? "la toma" : "las tomas"} ${listaY(pend.map(t => t.n))} (están primero, marcadas como NUEVA). Las demás ya están filmadas y no se repiten.` : "Ya están todas las tomas nuevas. Avisá que terminaron.") : "Filmen siguiendo el plan y suban cada video en el casillero de <b>su toma</b>. Pueden subir varias versiones de la misma toma."}</p>
+    <div class="row" style="gap:8px">${extra.map(x => `<a class="btn ${nuevas ? "pri" : ""}" href="${file(x.ruta)}?${x.fecha}" target="_blank">🖨 ${esc(nombreHoja(x))}</a>`).join("")}
+    ${h ? `<a class="btn" href="${file(h)}" target="_blank">🖨 Ver / imprimir el plan de rodaje${extra.length ? " completo" : ""}</a>` : ""}
+    ${j.pre.guion ? `<button class="btn ghost" data-doc="guion">✍️ Ver el guion</button>` : ""}</div>
     <ul class="shots">${tomas.map(t => { const f = car[String(t.n)] || [];
       return `<li class="${f.length ? "done" : ""}"><div class="num">${f.length ? "✓" : esc(t.n)}</div>
-        <div class="d"><b>Toma ${esc(t.n)} · ${esc(t.momento || "")}</b> <span class="muted small">· ${esc(t.duracion || "")} s</span><br>${esc(t.que_se_ve || "")}${t.dice ? `<br><i>Dice: «${esc(t.dice)}»</i>` : ""}
+        <div class="d">${enN(t) && !/nueva/i.test(t.momento || "") ? '<span class="badge">NUEVA</span> ' : ""}<b>Toma ${esc(t.n)} · ${esc(t.momento || "")}</b> <span class="muted small">· ${esc(t.duracion || "")} s</span><br>${esc(t.que_se_ve || "")}${t.dice ? `<br><i>Dice: «${esc(t.dice)}»</i>` : ""}
         ${f.length ? `<div class="small" style="margin-top:4px;color:var(--green)">✓ ${f.length} video${f.length > 1 ? "s" : ""} cargado${f.length > 1 ? "s" : ""}: ${f.map(x => esc(x.nombre)).join(", ")}</div>` : ""}
         <div class="bar" style="margin-top:6px;display:none" id="bar${esc(t.n)}"><i></i></div></div>
         <button class="btn ${f.length ? "ghost" : "pri"}" data-toma="${esc(t.n)}">${f.length ? "＋ Otra versión" : "⬆ Subir video"}</button></li>`; }).join("")}</ul>
@@ -1602,12 +1641,16 @@ function bindAction(j) {
   on("#aprobarPlan", () => act("aprobar_plan").then(() => toast("¡A filmar! Compartí el plan con quienes filman.")));
   on("#cambiosPlan", () => act("cambios_plan", { texto: $("#planTxt").value }).then(thenNotify("Avisale a Claude para que corrija el plan")));
   on("#materialListo", () => {
-    const faltan = (j.pre.plan.tomas || []).filter(t => !(j.tomas_cargadas || {})[String(t.n)]).length;
+    const hoja = (j.pre.planes_extra || [])[0], car = j.tomas_cargadas || {};
+    const faltan = (hoja && hoja.tomas.length && Object.keys(car).length ? hoja.tomas.map(n => ({ n })) : (j.pre.plan.tomas || []))
+      .filter(t => !car[String(t.n)]).length;
     if (faltan && !confirm(`Faltan ${faltan} toma(s). ¿Avisar igual que terminaron de filmar?`)) return;
     act("material_listo").then(thenNotify("¡Rodaje terminado! Avisale a Claude para que revise el material"));
   });
   on("#controlOk", () => act("control_ok", { texto: ($("#controlTxt") || {}).value || "" }).then(thenNotify("¡A editar! Avisale a Claude")));
   on("#refilmar", () => act("refilmar", { texto: ($("#controlTxt") || {}).value || "" }));
+  on("#irTomas", () => act("tomas_nuevas"));
+  document.querySelectorAll("[data-doc]").forEach(b => b.onclick = () => verPasoAnterior(j, { guion: 1, plan: 2, control: 3 }[b.dataset.doc]));
   document.querySelectorAll("[data-toma]").forEach(b => {
     const inp = document.createElement("input"); inp.type = "file"; inp.accept = "video/*,image/*"; inp.multiple = true; inp.hidden = true;
     b.after(inp); b.onclick = () => inp.click();
