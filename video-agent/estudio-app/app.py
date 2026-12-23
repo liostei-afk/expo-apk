@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.23"
+VERSION = "2026.12.23b"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -1533,7 +1533,7 @@ def actualizador():
     time.sleep(5)
     while True:
         buscar_actualizacion()
-        time.sleep(6 * 3600)
+        time.sleep(3600)
 
 
 def reiniciar_app():
