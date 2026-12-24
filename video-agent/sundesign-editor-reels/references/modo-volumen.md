@@ -36,7 +36,7 @@ Todo lo demás (transiciones, stickers, efectos, color fino, música elegida a m
 
 ### Cómo editar un rápido
 - Sin storyboard ni aprobación (`pedido.rapido`). Limpieza (clean_takes), gancho en texto, subtítulos del estilo, logo, cierre. Una sola transición simple o ninguna. Música de `musica/` baja o el audio original.
-- **Sacá 2 versiones con distinto gancho** (`_v1` y `_v2`: cambia el texto del primer segundo y, si hay, el primer plano). En `resumen.md` decí cuál recomendás y por qué.
+- **Sacá 2 versiones con distinto gancho** (`_v1` y `_v2`: cambia el texto del primer segundo y, si hay, el primer plano). En `resumen.md` decí cuál recomendás y por qué. Dejá `salida/evaluacion_viral.json` (`control-viral.md`) con el puntaje del gancho recomendado y del cierre.
 - `caption.md` corto, con la pregunta o el llamado a la acción.
 - Si el material no alcanza el piso de calidad (fuera de foco, audio inentendible), no lo maquilles: decilo en `resumen.md` y proponé cómo refilmarlo en 5 minutos.
 

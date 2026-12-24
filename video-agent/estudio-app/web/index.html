@@ -242,6 +242,15 @@ details summary { cursor: pointer; font-family: "Oswald"; font-size: 15px; }
 .toast.err { background: var(--red); }
 .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); display: grid; place-items: center; z-index: 40; cursor: zoom-out; padding: 20px; }
 .lightbox img { max-width: 100%; max-height: 100%; border-radius: 8px; }
+.viral { border: 2px solid var(--green); border-radius: 12px; padding: 12px 14px; margin: 10px 0 14px; background: #fff; }
+.viral.alerta { border-color: var(--red, #c0392b); background: var(--red-soft, #fdecea); }
+.viral .vh { font-weight: 700; margin-bottom: 8px; }
+.viral .vi { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; border-top: 1px solid var(--line); }
+.viral .vn { min-width: 54px; font-size: 26px; font-weight: 800; line-height: 1; text-align: center; }
+.viral .vn small { font-size: 12px; font-weight: 400; color: var(--muted, #777); }
+.viral .vi.ok .vn { color: var(--green); } .viral .vi.med .vn { color: #b8860b; } .viral .vi.mal .vn { color: var(--red, #c0392b); }
+.viral .vbad { background: var(--red, #c0392b); color: #fff; border-radius: 20px; padding: 1px 8px; font-size: 11px; }
+.viral .vmej { margin-top: 3px; }
 .card.nuevas { border: 2px solid var(--yellow, #f5c400); margin-bottom: 20px; }
 .card.nuevas p { margin: 4px 0 12px; }
 .notice { background: var(--yellow-soft); border-radius: 10px; padding: 12px 14px; font-size: 14px; }
@@ -1491,6 +1500,7 @@ function actionHTML(j) {
         ${vids.length ? `<details style="margin-top:14px"><summary>Ver última versión mientras tanto</summary>${playerHTML(j)}</details>` : ""}`;
     case "storyboard_listo":
       return `<h2>Storyboard para aprobar</h2><p class="small muted">Así va a quedar el video, momento a momento. Tocá la imagen para verla grande.</p>
+        ${viralHTML(j.viral, "este storyboard")}
         <div class="sb stack">${sb.map(s => `<img src="${file(s.ruta)}?${s.fecha}" onclick="lightbox(this.src)">`).join("")}
         ${j.imagenes.filter(i => i.nombre.includes("antes_despues")).map(s => `<img src="${file(s.ruta)}?${s.fecha}" onclick="lightbox(this.src)">`).join("")}</div>
         ${T["guion_propuesto.md"] ? `<details style="margin-top:12px"><summary>Guion propuesto por Claude</summary><div class="md">${md(T["guion_propuesto.md"])}</div></details>` : ""}
@@ -1499,9 +1509,26 @@ function actionHTML(j) {
         <button class="btn" id="cambios">Pedir cambios</button>`;
     case "listo": case "publicado": case "archivado":
       if (!j.videos.length && placasDe(j).length) return `<h2>${j.estado === "listo" ? piezaDe(j).listo : esc(j.estado_txt)}</h2>${galeriaHTML(j)}`;
-      return `<h2>${j.estado === "listo" ? "Video listo para revisar" : esc(j.estado_txt)}</h2>${playerHTML(j)}`;
+      return `<h2>${j.estado === "listo" ? "Video listo para revisar" : esc(j.estado_txt)}</h2>${j.estado === "listo" ? viralHTML(j.viral, "este video") : ""}${playerHTML(j)}`;
   }
   return "";
+}
+
+function viralHTML(ev, donde) {   // 🔥 Control viral: lo que Claude evaluó de gancho, retención y cierre
+  if (!ev || typeof ev !== "object")
+    return `<div class="notice" style="margin:10px 0">🔥 <b>Control viral:</b> Claude no evaluó el gancho ni el cierre de ${donde}. Podés pedírselo abajo: «Evaluá el gancho y el cierre y mejoralos».</div>`;
+  const pts = k => +((ev[k] || {}).puntaje) || 0;
+  const item = (k, nom, cita) => { const x = ev[k] || {}, n = pts(k), c = !n ? "" : n >= 8 ? "ok" : n >= 7 ? "med" : "mal";
+    return `<div class="vi ${c}"><div class="vn">${n || "?"}<small>/10</small></div><div><b>${nom}</b>${c === "mal" ? ' <span class="vbad">Débil</span>' : ""}
+      ${x[cita] ? `<div class="small muted">«${esc(x[cita])}»</div>` : ""}${x.por_que ? `<div class="small">${esc(x.por_que)}</div>` : ""}
+      ${x.mejora && n < 8 ? `<div class="small vmej"><b>Mejor:</b> ${esc(x.mejora)}</div>` : ""}</div></div>`; };
+  const malo = pts("gancho") < 7 || pts("cierre") < 7;
+  return `<div class="viral ${malo ? "alerta" : ""}"><div class="vh">🔥 Control viral ${malo ? "· ⚠️ así como está, va a retener poco" : "· ✓ gancho y cierre fuertes"}
+      ${ev.sobre || ev.fecha ? `<span class="small muted" style="font-weight:400">· ${esc([ev.sobre, ev.fecha].filter(Boolean).join(" · "))}</span>` : ""}</div>
+    ${item("gancho", "🪝 Gancho (primeros 2 s)", "que_se_ve")}${item("retencion", "⏱ Retención (que miren hasta el final)")}${item("cierre", "📣 Cierre: qué hace la gente al terminar", "que_dice")}
+    ${ev.veredicto ? `<p style="margin:10px 0 0"><b>${esc(ev.veredicto)}</b></p>` : ""}
+    ${ev.pedido_del_operador ? `<div class="notice" style="margin-top:8px">💬 ${esc(ev.pedido_del_operador)}</div>` : ""}
+    ${malo ? `<p class="small muted" style="margin:8px 0 0">Para arreglarlo, pedí el cambio abajo (podés copiar la sugerencia «Mejor»).</p>` : ""}</div>`;
 }
 
 function ideasHTML(j) {
@@ -1524,6 +1551,7 @@ function ideasHTML(j) {
 }
 function guionHTML(j) {
   return `<h2>✍️ Guion para aprobar</h2><p class="small muted">Leelo como si fueras quien mira el video. Si algo no te suena natural, pedí cambios.</p>
+    ${viralHTML(j.viral_guion, "este guion")}
     <div class="card md" style="box-shadow:none;max-height:620px;overflow:auto">${j.pre.guion ? md(j.pre.guion) : '<p class="muted">No se encontró el guion.</p>'}</div>
     <div class="row" style="margin-top:14px"><button class="btn ok big" id="aprobarGuion">✓ Aprobar guion</button></div>
     <div class="field" style="margin-top:14px"><label class="f">¿Querés cambiar algo?</label><textarea id="guionTxt" placeholder="Ej: usá el gancho 2; la frase del final es muy larga; que aparezca el precio."></textarea></div>

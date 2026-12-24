@@ -98,7 +98,7 @@ Seguí **`references/agente-marketing.md`**: mirá el catálogo, los trabajos he
 Leé primero **`references/guionista-viral.md`** (sos el especialista en reels virales de Sundesign) y, para el plan, **`references/plan-de-rodaje.md`**. Leé el pedido completo (`producto`, `categoria`, `publico`, `objetivo`, `duracion`, `cierre`, `promo`, `quien_aparece`, `locacion`, `notas`), el historial y la ficha del estilo elegido.
 
 - **`ideas_pendiente` → ideas:** 5 ideas con formatos distintos, aptas para filmar con lo que hay (`quien_aparece`, `locacion`). Si el operador pidió "otras ideas", leé su último mensaje y no repitas las anteriores. Escribí `preproduccion/ideas.json` (formato en guionista-viral.md) e `ideas.md` → `ideas_listas`.
-- **`guion_pendiente` → guion:** la idea está en `pedido.json → idea_elegida` o, si el operador propuso la suya o pidió cambios, en el último mensaje del historial. Escribí `preproduccion/guion_viral.md` con 3 ganchos, la tabla del guion, la versión muda, el checklist de viralidad, la portada y el caption sugerido. Datos que no sepas: `[COMPLETAR: …]`, nunca inventados → `guion_listo`.
+- **`guion_pendiente` → guion:** la idea está en `pedido.json → idea_elegida` o, si el operador propuso la suya o pidió cambios, en el último mensaje del historial. Escribí `preproduccion/guion_viral.md` con 3 ganchos, la tabla del guion, la versión muda, el checklist de viralidad, la portada y el caption sugerido, **más `preproduccion/evaluacion_viral.json`** (`control-viral.md`: si el gancho o el cierre dan menos de 7, reescribilos antes). Datos que no sepas: `[COMPLETAR: …]`, nunca inventados → `guion_listo`.
 - **`plan_pendiente` → plan de rodaje:** a partir del guion aprobado, `preproduccion/plan_rodaje.json` (una toma por momento, más tomas de detalle y de ambiente, tomas extra del gancho, `orden_rodaje` agrupado por lugar) y corré `shotlist.py preproduccion/plan_rodaje.json` → `plan_listo`.
 - **`control_pendiente` → control del material:** las tomas llegan a `brutos/` como `toma-NN-<nombre>`. Para cada toma del plan: `inspect_media.py` (duración, orientación, audio, hoja de contactos — miralas), transcribí las que tienen texto dicho y comparalo con `dice`. Revisá: ¿falta alguna toma? ¿es vertical? ¿dura lo suficiente? ¿se ve lo que pide el plan (encuadre, acción)? ¿luz (ventana detrás, oscuro)? ¿audio entendible? ¿quedó libre la zona de texto? Escribí `preproduccion/control_material.md`:
   ```
@@ -128,6 +128,9 @@ Seguí **`references/modo-volumen.md`**: en `pendiente` no hagas storyboard; edi
 
 ### `cambios_storyboard` → rehacer storyboard
 El pedido de cambios está en el último mensaje del historial. Ajustá `plan.json`, regenerá el storyboard (sobrescribilo) → `storyboard_listo`.
+
+### Control viral en cada entrega
+Antes de poner `guion_listo`, `storyboard_listo` o `listo`, escribí `evaluacion_viral.json` según `references/control-viral.md` (guion en `preproduccion/`; storyboard y video en `salida/`, mirando lo que de verdad se ve en los primeros 2 s del video). La app lo muestra como **🔥 Control viral** y avisa en rojo si el gancho o el cierre son débiles. En una corrección, si el operador pide algo que debilita el gancho o el cierre, hacelo, pero avisalo ahí con la alternativa.
 
 ### `aprobado` → editar
 1. Estado → `editando`.

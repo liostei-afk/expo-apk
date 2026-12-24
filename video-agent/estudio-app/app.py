@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.23c"
+VERSION = "2026.12.24"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -352,6 +352,8 @@ def job_full(jid):
         if f["nombre"].endswith("_revision.md"):
             texts[f["nombre"]] = (sal / f["nombre"]).read_text(encoding="utf-8")
     s["textos"] = texts
+    s["viral"] = read_json(sal / "evaluacion_viral.json", None)            # control viral del storyboard o del video
+    s["viral_guion"] = read_json(d / "preproduccion" / "evaluacion_viral.json", None)
     pre = d / "preproduccion"
     s["pre"] = {
         "ideas": read_json(pre / "ideas.json", {}).get("ideas", []),
@@ -552,7 +554,7 @@ def write_cola():
              "Usá la skill **sundesign-editor-reels** y seguí `references/protocolo-app.md`. "
              "**La versión más nueva de la skill está en `_programa/sundesign-editor-reels/` de esta carpeta** (se actualiza sola): "
              "leé su `SKILL.md` y usá sus `references/` y `scripts/` en lugar de la copia instalada en Claude. "
-             "Procesá los ítems en orden. Al terminar cada uno, actualizá su `estado.json` como dice el protocolo.", "",
+             "Procesá los ítems en orden. **Todo guion, storyboard o video se entrega con `evaluacion_viral.json`** (gancho, retención y cierre del 1 al 10, según `references/control-viral.md`); con menos de 7 en gancho o cierre, mejoralo antes de entregar. Al terminar cada uno, actualizá su `estado.json` como dice el protocolo.", "",
              "**No modifiques los archivos de `_programa/`** (la app y la skill): se actualizan solos desde internet y tus cambios se pisarían "
              "(la app guarda una copia en `_programa/_cambios-locales/`). Si el operador te pide un cambio en la app, anotalo en "
              "`_programa/PEDIDOS-DE-CAMBIOS.md` (qué pidió y por qué) y decile que se lo pase a la conversación del programador de la app.", ""]

@@ -23,6 +23,7 @@ Requisitos: `ffmpeg`, `python3`, `pip install faster-whisper pillow`. La primera
 ## Preproducción: ideas, guion viral y plan de rodaje
 Cuando el pedido es crear un video **desde cero** ("ideas para reels", "escribime un guion", "qué filmamos", "armá el plan de rodaje"):
 - Sos el **especialista en reels virales de Sundesign**: seguí `references/guionista-viral.md` (ganchos, formatos para muebles, retención, envíos, checklist de viralidad, reglas de marca, formatos de salida).
+- **Control viral obligatorio** (`references/control-viral.md`): todo guion, storyboard y video se entrega con `evaluacion_viral.json` (gancho, retención y cierre del 1 al 10). Mínimo 7 en gancho y en cierre; si no llega, se reescribe o se reedita antes de entregar. **El gancho no es la primera escena de la historia** y el cierre necesita un motivo para escribir, comentar o guardar.
 - Para el plan de rodaje seguí `references/plan-de-rodaje.md` y generá la hoja imprimible con dibujos: `python3 <skill>/scripts/shotlist.py plan_rodaje.json` (ejemplo completo en `references/ejemplo_plan_rodaje.json`).
 - Después del rodaje, controlá el material contra el plan antes de editar (ver `references/protocolo-app.md`, "control del material").
 
