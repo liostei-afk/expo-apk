@@ -28,7 +28,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 APP_DIR = Path(__file__).resolve().parent
 WEB = APP_DIR / "web"
 CONFIG = APP_DIR / "config.json"
-VERSION = "2026.12.24"
+VERSION = "2026.12.25"
 PORT = 8765
 HOST = "127.0.0.1"   # solo accesible desde esta PC
 
@@ -352,6 +352,7 @@ def job_full(jid):
         if f["nombre"].endswith("_revision.md"):
             texts[f["nombre"]] = (sal / f["nombre"]).read_text(encoding="utf-8")
     s["textos"] = texts
+    s["borradores"] = read_json(d / "borradores.json", {})     # lo que el operador está escribiendo (correcciones, cambios…)
     s["viral"] = read_json(sal / "evaluacion_viral.json", None)            # control viral del storyboard o del video
     s["viral_guion"] = read_json(d / "preproduccion" / "evaluacion_viral.json", None)
     pre = d / "preproduccion"
@@ -911,6 +912,24 @@ class Handler(BaseHTTPRequestHandler):
             write_json(d / "estado.json", {"estado": "borrador", "actualizado": now(),
                                            "historial": [{"fecha": now(), "quien": "operador", "evento": "Creado"}]})
             return self.send_json({"id": d.name})
+
+        if m := re.fullmatch(r"/api/trabajo/([a-z0-9-]+)/borrador", p):
+            # se guarda mientras se escribe, para que no se pierda al subir archivos, recargar o cambiar de PC
+            d = job_dir(m.group(1))
+            b = read_json(d / "borradores.json", {})
+            if data.get("limpiar"):
+                b = {}
+            elif data.get("campo"):
+                campo, texto = str(data["campo"])[:40], str(data.get("texto") or "")
+                if texto.strip():
+                    b[campo] = {"texto": texto, "fecha": now()}
+                else:
+                    b.pop(campo, None)
+            if b:
+                write_json(d / "borradores.json", b)
+            else:
+                (d / "borradores.json").unlink(missing_ok=True)
+            return self.send_json({"ok": True})
 
         if m := re.fullmatch(r"/api/trabajo/([a-z0-9-]+)/pedido", p):
             d = job_dir(m.group(1))
